@@ -7,7 +7,10 @@ echo.
 echo === Saving changes to GitHub ===
 git add .
 git commit -m "%msg%"
-git push
+git push origin main
+echo.
+echo === Saving a backup copy to the backup repo ===
+git push backup main
 echo.
 echo === Updating the Firebase site ===
 call firebase deploy

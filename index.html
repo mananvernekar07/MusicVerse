@@ -57,8 +57,8 @@
             right: 0;
             z-index: 100;
             display: grid;
-            grid-template-columns: auto 1fr auto;
-            grid-template-areas: "brand search menu" "chips chips chips";
+            grid-template-columns: auto 1fr auto auto;
+            grid-template-areas: "brand search account menu" "chips chips chips chips";
             align-items: center;
             column-gap: 24px;
             row-gap: 12px;
@@ -175,10 +175,33 @@
 
         .nav-toggle:hover { background: rgba(255, 255, 255, .2); }
 
+        /* Account button (left of the menu): a person icon, or your photo / first letter once signed in */
+        .account-toggle {
+            grid-area: account;
+            width: 42px;
+            height: 42px;
+            display: grid;
+            place-items: center;
+            padding: 0;
+            border: none;
+            border-radius: 50%;
+            overflow: hidden;
+            background: var(--chip);
+            color: #fff;
+            font: inherit;
+            font-size: 17px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .account-toggle:hover { background: rgba(255, 255, 255, .2); }
+        .account-toggle.signed-in { background: #fff; color: #000; }
+        .account-toggle img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
         /* On the History / Playlists pages the search and chips are not needed */
         body.on-page .search-slot, body.on-page .chips { display: none !important; }
         body.on-page .search-toggle { display: grid !important; }   /* the search button stays; it takes you back to the songs with search open */
-        body.on-page .topbar { grid-template-columns: 1fr auto auto; grid-template-areas: "brand searchbtn menu"; row-gap: 0; }
+        body.on-page .topbar { grid-template-columns: 1fr auto auto auto; grid-template-areas: "brand searchbtn account menu"; row-gap: 0; }
 
         /* Recent searches under the search bar */
         .shist {
@@ -243,8 +266,8 @@
 
         /* Scrolled down: search hides, chips move up beside the brand, search icon appears */
         .topbar.compact {
-            grid-template-columns: auto 1fr auto auto;
-            grid-template-areas: "brand chips searchbtn menu";
+            grid-template-columns: auto 1fr auto auto auto;
+            grid-template-areas: "brand chips searchbtn account menu";
             row-gap: 0;
             padding-top: 8px;
             padding-bottom: 8px;
@@ -825,6 +848,13 @@
         .link-btn { padding: 0; border: none; background: none; color: rgba(255, 255, 255, .8); font-size: 12px; text-decoration: underline; cursor: pointer; }
         .link-btn:disabled { opacity: .4; cursor: default; }
 
+        /* About dialog */
+        .about-title { margin: 0 0 8px; font-size: 15px; font-weight: 700; }
+        .about-links { display: flex; flex-direction: column; gap: 6px; }
+        .about-link { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 14px; border-radius: 12px; background: rgba(255, 255, 255, .08); color: #fff; font-size: 14px; text-decoration: none; }
+        .about-link:hover { background: rgba(255, 255, 255, .16); }
+        .about-link svg { width: 16px; height: 16px; flex: 0 0 auto; opacity: .7; }
+
         /* Floating labels for shuffle / repeat / autoplay: frosted glass in the current song's colours */
         .tip { position: fixed; left: 0; top: 0; z-index: 175; padding: 7px 14px; border-radius: 999px; font-size: 12px; white-space: nowrap; pointer-events: none; opacity: 0; visibility: hidden; transform: translateY(6px) scale(.96); transition: opacity .15s ease, transform .2s ease, visibility 0s .2s; }
         .tip.show { opacity: 1; visibility: visible; transform: none; transition: opacity .15s ease, transform .2s ease; }
@@ -876,8 +906,9 @@
 
         @media (max-width: 740px) {
             .topbar {
-                grid-template-columns: 1fr auto;
-                grid-template-areas: "brand menu" "search search" "chips chips";
+                grid-template-columns: 1fr auto auto;
+                grid-template-areas: "brand account menu" "search search search" "chips chips chips";
+                column-gap: 12px;
                 row-gap: 10px;
                 padding-top: 10px;
                 padding-left: max(16px, env(safe-area-inset-left));
@@ -885,8 +916,8 @@
             }
             /* on phones the search icon sits in the brand row and the chips go underneath */
             .topbar.compact {
-                grid-template-columns: 1fr auto auto;
-                grid-template-areas: "brand searchbtn menu" "chips chips chips";
+                grid-template-columns: 1fr auto auto auto;
+                grid-template-areas: "brand searchbtn account menu" "chips chips chips chips";
                 row-gap: 6px;
             }
             .brand-logo { width: 46px; height: 46px; }
@@ -938,6 +969,10 @@
 
         <button class="nav-toggle glow" id="navToggle" aria-label="Menu" aria-haspopup="menu" aria-expanded="false">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+
+        <button class="account-toggle glow" id="accountToggle" aria-label="Sign in">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zm0 2.25c-3.01 0-9 1.51-9 4.5V21h18v-2.25c0-2.99-5.99-4.5-9-4.5z"/></svg>
         </button>
 
         <div class="chips" id="chips" role="tablist" aria-label="Categories"></div>
@@ -1944,6 +1979,8 @@
         const savePlaylists = () => store.set("mv.playlists", playlists);
 
         const ICONS = {
+            info: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>`,
+            external: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7zM5 5h6v2H5v12h12v-6h2v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/></svg>`,
             user: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zm0 2.25c-3.01 0-9 1.51-9 4.5V21h18v-2.25c0-2.99-5.99-4.5-9-4.5z"/></svg>`,
             shuffle: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M10.59 9.17 5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z"/></svg>`,
             next: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 5v14l10-7zM17 5h2.5v14H17z"/></svg>`,
@@ -2327,9 +2364,7 @@
         navToggle.addEventListener("click", () => showMenu(navToggle, [
             { label: "History", icon: ICONS.history, active: view === "history", onClick: () => showView("history") },
             { label: "Playlists", icon: ICONS.playlist, active: view === "playlists", onClick: () => showView("playlists") },
-            cloudUser
-                ? { label: "Account", icon: ICONS.user, onClick: openAccount }
-                : { label: "Sign in", icon: ICONS.user, onClick: () => openSignIn("in") }
+            { label: "About", icon: ICONS.info, onClick: openAbout }
         ]));
 
         /* ===== Recent searches (shown under the search bar) ===== */
@@ -2372,6 +2407,25 @@
            While signed in, this browser's saved data is a copy of the account's data; signing out clears it. */
         let cloud = null, cloudUser = null, cloudTimer = 0, applyingCloud = false;
         const rawSave = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+
+        // The account icon left of the menu: a person icon, or your profile photo / first letter when signed in
+        const accountBtn = document.getElementById("accountToggle");
+        const ACCOUNT_ICON = accountBtn.innerHTML;
+        function updateAccountButton() {
+            if (cloudUser) {
+                const name = cloudUser.displayName || cloudUser.email || "?";
+                accountBtn.classList.add("signed-in");
+                accountBtn.setAttribute("aria-label", "Account: " + (cloudUser.email || name));
+                accountBtn.innerHTML = cloudUser.photoURL
+                    ? `<img src="${esc(cloudUser.photoURL)}" alt="" referrerpolicy="no-referrer">`
+                    : esc(name.trim().charAt(0).toUpperCase());
+            } else {
+                accountBtn.classList.remove("signed-in");
+                accountBtn.setAttribute("aria-label", "Sign in");
+                accountBtn.innerHTML = ACCOUNT_ICON;
+            }
+        }
+        accountBtn.addEventListener("click", () => { if (cloudUser) openAccount(); else openSignIn("in"); });
 
         function cloudDirty() {          // called after every change: saves to the account a moment later
             if (!cloud || !cloudUser || applyingCloud) return;
@@ -2417,6 +2471,7 @@
             cloud = c;
             c.onUser(user => {
                 cloudUser = user;
+                updateAccountButton();
                 if (user) syncDown(user);
             });
         }
@@ -2426,6 +2481,7 @@
         async function signOutNow() {
             try { if (cloudTimer) { clearTimeout(cloudTimer); await pushCloud(); } await cloud.out(); } catch (e) {}
             cloudUser = null;
+            updateAccountButton();
             playlists = []; playLog = []; searches = [];   // this browser no longer keeps the account's data
             ["mv.playlists", "mv.history", "mv.searches"].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
             openPl = null;
@@ -2442,6 +2498,28 @@
                     { label: "Close" },
                     { label: "Sign out", danger: true, onClick: signOutNow }
                 ]
+            });
+        }
+
+        /* ===== About (hamburger menu): edit the text and links here ===== */
+        const ABOUT = {
+            title: "MusicVerse",
+            text: "Immersive 16D and 8D audio and remixes in one place, with smart search, genre filters, playlists and a queue. Made by Manan.",            links: [
+                { label: "YouTube", url: "https://www.youtube.com/@intothemusicverse" },
+                { label: "Instagram", url: "https://www.instagram.com/intothemusicverse/" },
+                { label: "GitHub", url: "https://github.com/mananvernekar07" },
+                { label: "LinkedIn", url: "https://www.linkedin.com/in/manan-vernekar-34a2b5243/" }
+            ]
+        };
+
+        function openAbout() {
+            openModal({
+                title: "About",
+                html: `<p class="about-title">${esc(ABOUT.title)}</p>
+                       <p class="modal-sub" style="white-space:normal">${esc(ABOUT.text)}</p>
+                       <div class="about-links">${ABOUT.links.map(l =>
+                           `<a class="about-link" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer"><span>${esc(l.label)}</span>${ICONS.external}</a>`).join("")}</div>`,
+                actions: [{ label: "Close", primary: true }]
             });
         }
 
@@ -2474,10 +2552,12 @@
                         <span>Continue with Google</span>
                     </button>
                     <div class="auth-or">or</div>
-                    <input class="field" id="authEmail" type="email" placeholder="Email" autocomplete="email" style="margin-bottom:8px">
-                    <input class="field" id="authPass" type="password" placeholder="Password" autocomplete="${up ? "new-password" : "current-password"}">
-                    <p class="auth-msg" id="authMsg" role="alert"></p>
-                    <button class="pill primary" id="authGo" type="button" style="width:100%;margin-top:10px">${up ? "Create account" : "Sign in"}</button>
+                    <form id="authForm" novalidate>
+                        <input class="field" id="authEmail" name="email" type="email" placeholder="Email" autocomplete="username" style="margin-bottom:8px">
+                        <input class="field" id="authPass" name="password" type="password" placeholder="Password" autocomplete="${up ? "new-password" : "current-password"}">
+                        <p class="auth-msg" id="authMsg" role="alert"></p>
+                        <button class="pill primary" id="authGo" type="submit" style="width:100%;margin-top:10px">${up ? "Create account" : "Sign in"}</button>
+                    </form>
                     <div class="auth-links">
                         <button class="link-btn" id="authSwap" type="button">${up ? "I already have an account" : "Create an account"}</button>
                         ${up ? "" : `<button class="link-btn" id="authForgot" type="button">Forgot password?</button>`}
@@ -2496,11 +2576,15 @@
                     const go = () => {
                         const email = $("#authEmail").value.trim(), pass = $("#authPass").value;
                         if (!email || !pass) { msg("Enter your email and password."); return; }
-                        run(() => up ? cloud.signUp(email, pass) : cloud.signIn(email, pass));
+                        run(async () => {
+                            await (up ? cloud.signUp(email, pass) : cloud.signIn(email, pass));
+                            try { localStorage.setItem("mv.lastEmail", email); } catch (e) {}   // pre-fills the email next time (never the password)
+                        });
                     };
                     $("#authGoogle").onclick = () => run(() => cloud.google());
-                    $("#authGo").onclick = go;
-                    $("#authEmail").onkeydown = $("#authPass").onkeydown = e => { if (e.key === "Enter") go(); };
+                    $("#authForm").onsubmit = e => { e.preventDefault(); go(); };
+                    let last = ""; try { last = localStorage.getItem("mv.lastEmail") || ""; } catch (e) {}
+                    if (last) { $("#authEmail").value = last; setTimeout(() => $("#authPass").focus(), 60); }
                     $("#authSwap").onclick = () => openSignIn(up ? "in" : "up");
                     if (!up) $("#authForgot").onclick = async () => {
                         const email = $("#authEmail").value.trim();
@@ -2789,6 +2873,7 @@
                 ]);
                 const app = appMod.initializeApp(FIREBASE_CONFIG);
                 const auth = A.getAuth(app), db = F.getFirestore(app);
+                await A.setPersistence(auth, A.browserLocalPersistence).catch(() => {});   // stay signed in until you sign out
                 ready({
                     configured: true,
                     onUser: cb => A.onAuthStateChanged(auth, cb),

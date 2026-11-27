@@ -1,4 +1,4 @@
-# MusicVerse🎧
+# MusicVerse 🎧 — Music Beyond Dimensions
 
 ### Discover music. Experience it differently.
 

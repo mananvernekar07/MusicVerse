@@ -866,6 +866,17 @@
         .about-link:hover { background: rgba(255, 255, 255, .16); }
         .about-link svg { width: 16px; height: 16px; flex: 0 0 auto; opacity: .7; }
 
+        /* Mini pop-ups: small, in the corner, never covering the mini player */
+        .nudges { position: fixed; left: max(16px, env(safe-area-inset-left)); bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 80; display: flex; flex-direction: column; gap: 10px; width: min(280px, calc(100% - 32px)); pointer-events: none; }
+        .nudge { position: relative; padding: 12px 36px 12px 14px; border-radius: 16px; font-size: 12px; pointer-events: auto; transform: translateX(-16px); opacity: 0; transition: transform .3s ease, opacity .25s ease; }
+        .nudge.show { transform: none; opacity: 1; }
+        .nudge-title { margin-bottom: 3px; font-size: 13px; font-weight: 700; }
+        .nudge-text { margin-bottom: 10px; line-height: 1.35; color: rgba(255, 255, 255, .8); }
+        .nudge-go { padding: 7px 14px; font-size: 12px; }
+        .nudge-x { position: absolute; top: 6px; right: 6px; width: 26px; height: 26px; border: none; border-radius: 50%; background: transparent; color: #fff; font-size: 18px; line-height: 1; opacity: .8; cursor: pointer; }
+        .nudge-x:hover { background: rgba(255, 255, 255, .15); opacity: 1; }
+        @media (max-width: 1100px) { .nudges { bottom: calc(150px + env(safe-area-inset-bottom)); } }   /* narrower screens: sit above the mini player */
+
         /* Floating labels for shuffle / repeat / autoplay: frosted glass in the current song's colours */
         .tip { position: fixed; left: 0; top: 0; z-index: 175; padding: 7px 14px; border-radius: 999px; font-size: 12px; white-space: nowrap; pointer-events: none; opacity: 0; visibility: hidden; transform: translateY(6px) scale(.96); transition: opacity .15s ease, transform .2s ease, visibility 0s .2s; }
         .tip.show { opacity: 1; visibility: visible; transform: none; transition: opacity .15s ease, transform .2s ease; }
@@ -2534,6 +2545,79 @@
                 actions: [{ label: "Close", primary: true }]
             });
         }
+
+        /* ===== Mini pop-ups (small cards in the bottom-left corner) =====
+           Both close by themselves after a few seconds (they pause while the mouse is over them) and have a close button.
+           Set enabled to false to turn one off. "repeatHours" = how long before the same pop-up may appear again in this browser. */
+        const NUDGES = {
+            subscribe: {
+                enabled: true,
+                afterSeconds: 25,            // seconds after the page opens
+                autoCloseSeconds: 10,
+                repeatHours: 24,
+                title: "Enjoying MusicVerse?",
+                text: "Subscribe on YouTube for more 16D and 8D audio.",
+                button: "Subscribe",
+                link: "YouTube"              // the label of a link in ABOUT above
+            },
+            signin: {
+                enabled: true,
+                afterListeningSeconds: 45,   // seconds of actual listening (counts only while a song plays)
+                autoCloseSeconds: 12,
+                repeatHours: 48,
+                title: "Save your playlists",
+                text: "Sign in to keep your playlists and history on any device.",
+                button: "Sign in"
+            }
+        };
+
+        const nudgeBox = document.createElement("div");
+        nudgeBox.className = "nudges";
+        document.body.appendChild(nudgeBox);
+
+        function showNudge(key, cfg, onAction) {
+            try { localStorage.setItem("mv.nudge." + key, String(Date.now())); } catch (e) {}
+            const el = document.createElement("div");
+            el.className = "nudge glass";
+            el.setAttribute("role", "status");
+            if (current) el.style.backgroundImage = tintFor(current);   // same colours as the mini player
+            el.innerHTML = `<button class="nudge-x" type="button" aria-label="Close">&times;</button>
+                <div class="nudge-title">${esc(cfg.title)}</div>
+                <div class="nudge-text">${esc(cfg.text)}</div>
+                <button class="pill primary nudge-go" type="button">${esc(cfg.button)}</button>`;
+            nudgeBox.appendChild(el);
+            requestAnimationFrame(() => el.classList.add("show"));
+            let timer = 0;
+            const close = () => { clearTimeout(timer); el.classList.remove("show"); setTimeout(() => el.remove(), 350); };
+            const arm = ms => { clearTimeout(timer); timer = setTimeout(close, ms); };
+            arm(cfg.autoCloseSeconds * 1000);
+            el.addEventListener("pointerenter", () => clearTimeout(timer));   // reading it: do not close
+            el.addEventListener("pointerleave", () => arm(4000));
+            el.querySelector(".nudge-x").onclick = close;
+            el.querySelector(".nudge-go").onclick = () => { close(); onAction(); };
+        }
+
+        function nudgeDue(key, cfg) {
+            if (!cfg.enabled) return false;
+            let last = 0; try { last = +localStorage.getItem("mv.nudge." + key) || 0; } catch (e) {}
+            return Date.now() - last >= cfg.repeatHours * 3600000;
+        }
+
+        let siteSeconds = 0, listenSeconds = 0;
+        setInterval(() => {
+            siteSeconds++;
+            if (players.some(p => !p.audio.paused)) listenSeconds++;
+            if (nudgeBox.children.length || !modalEl.hidden || document.hidden) return;   // one at a time, never over a dialog
+            const sg = NUDGES.signin, sb = NUDGES.subscribe;
+            if (cloud && !cloudUser && listenSeconds >= sg.afterListeningSeconds && nudgeDue("signin", sg)) {
+                showNudge("signin", sg, () => openSignIn("in"));
+                return;
+            }
+            const yt = ABOUT.links.find(l => l.label === sb.link);
+            if (yt && siteSeconds >= sb.afterSeconds && nudgeDue("subscribe", sb)) {
+                showNudge("subscribe", sb, () => window.open(yt.url, "_blank", "noopener,noreferrer"));
+            }
+        }, 1000);
 
         const AUTH_ERRORS = {
             "auth/invalid-email": "That email address doesn't look right.",

@@ -39,7 +39,6 @@
         ".landing-logo { width: 104px; height: 104px; margin: 0 auto 18px; border-radius: 26px; }",
         ".landing-logo img { display: block; width: 100%; height: 100%; border-radius: 26px; object-fit: cover; }",
         ".landing-logo.glow::before { opacity: 1; border-radius: 26px; box-shadow: 0 0 36px 6px rgba(120, 180, 220, .32); }",
-        ".landing-kicker { margin: 0 0 2px; font-family: 'Open Sans', system-ui, Arial, sans-serif; font-size: 18px; font-weight: 400; color: rgba(255, 255, 255, .85); }",
         ".landing-title { margin: 0; font-family: 'Open Sans', system-ui, Arial, sans-serif; font-size: clamp(40px, 10vw, 58px); font-weight: 700; line-height: 1.05; letter-spacing: -.01em; color: #fff; }",
         ".landing-text { margin: 16px 0 0; font-size: 15px; line-height: 1.55; color: rgba(255, 255, 255, .9); }",
         ".landing-text.dim { margin-top: 6px; color: rgba(255, 255, 255, .68); }",
@@ -75,7 +74,6 @@
         '<div class="landing-orb a" aria-hidden="true"></div><div class="landing-orb b" aria-hidden="true"></div>' +
         '<div class="landing-card glass">' +
             '<span class="logo-wrap glow landing-logo"><img src="logo.png" alt="MusicVerse logo"></span>' +
-            '<p class="landing-kicker">' + esc(CONTENT.kicker) + '</p>' +
             '<h2 class="landing-title" id="landingTitle">' + esc(CONTENT.title) + '</h2>' +
             '<p class="landing-text">' + esc(CONTENT.text) + '</p>' +
             '<p class="landing-text dim">' + esc(CONTENT.text2) + '</p>' +

@@ -6,7 +6,7 @@
 
 **Immersive 16D and 8D audio and remixes in one place, with smart search, genre filters, playlists and a queue.**
 
-[**Live demo → musicverse0007.web.app**](https://musicverse0007.web.app)
+[**Live webapp → musicverse0007.web.app**](https://musicverse0007.web.app)
 
 ![HTML5](https://img.shields.io/badge/HTML5-E34F26?logo=html5&logoColor=white)
 ![CSS3](https://img.shields.io/badge/CSS3-1572B6?logo=css3&logoColor=white)
@@ -55,7 +55,7 @@ The whole interface follows the song that is playing. The page background, the p
 - **Queue panel** with drag-and-drop reordering, remove, clear, "Add all", and an **Autoplay** switch that keeps similar songs coming when the queue ends.
 - **Album art menu** on every card: *Shuffle play*, *Play next*, *Add to queue*, *Add to playlist*.
 - **Media keys and Bluetooth controls** through the Media Session API (play, pause, previous, next and seek, with artwork).
-- The **browser tab title** shows the song in the mini player (▶ playing, ⏸ paused).
+- The **browser tab title** shows the song in the mini player (▶ song playing).
 
 ### Library
 - **Playlists**: create, rename, delete, sort (Recent, Name, Most songs), add songs with a built-in search, and play or shuffle a whole playlist. Thumbnails show 1, 2, 3 or a 4-song collage of the album art.

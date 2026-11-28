@@ -1,262 +1,201 @@
-# MusicVerse 🎧 — Music Beyond Dimensions
+<div align="center">
 
-### Discover music. Experience it differently.
+<img src="logo.png" alt="Into The MusicVerse logo" width="120">
 
-MusicVerse is a music listening web application for exploring **16D audio, 8D audio and remixes**. It combines a music catalogue with search and genre filters, a custom audio player, queue controls, playlists, listening history and a responsive, album-art-inspired interface.
+# MusicVerse 🎧 - Music Beyond Dimensions
 
-<p align="center">
-  <a href="https://musicverse0007.web.app/">
-    <img src="https://img.shields.io/badge/Visit%20MusicVerse-Live%20Demo-8B5CF6?style=for-the-badge" alt="Live demo">
-  </a>
-  <a href="https://github.com/mananvernekar07/MusicVerse">
-    <img src="https://img.shields.io/badge/GitHub-Repository-181717?style=for-the-badge&logo=github" alt="GitHub repository">
-  </a>
-</p>
+**Immersive 16D and 8D audio and remixes in one place, with smart search, genre filters, playlists and a queue.**
 
-<p align="center">
-  <img src="https://raw.githubusercontent.com/mananvernekar07/MusicVerse/main/logo.png" width="120" alt="MusicVerse logo">
-</p>
+[**Live demo → musicverse0007.web.app**](https://musicverse0007.web.app)
+
+![HTML5](https://img.shields.io/badge/HTML5-E34F26?logo=html5&logoColor=white)
+![CSS3](https://img.shields.io/badge/CSS3-1572B6?logo=css3&logoColor=white)
+![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black)
+![Firebase](https://img.shields.io/badge/Firebase-FFCA28?logo=firebase&logoColor=black)
+
+</div>
 
 ---
 
-## ✨ Features
+## About
 
-### 🎶 Music discovery
-- Browse a collection of 16D, 8D and remix tracks.
-- Search by song title, artist or genre.
-- Filter songs using category and genre chips.
-- Tap a song title, artist or tag to search for it.
-- View recent searches and quickly repeat a search.
+**Into The MusicVerse** is a single-page web music player built with plain HTML, CSS and JavaScript, with no frameworks and no build step. It is a home for 16D and 8D audio: browse songs as cards, search and filter by genre, queue tracks, build playlists, and keep everything synced to your account on any device.
 
-### 🎧 Audio player
-- Play and pause tracks.
-- Previous and next track controls.
-- Seek through a track and view playback time.
-- Adjust volume or mute playback.
-- Shuffle the queue.
-- Repeat the current track or the complete queue.
-- Autoplay similar tracks when the queue ends.
-- Floating mini-player with album artwork and track information.
-- Media Session support for compatible browser and device media controls.
+The whole interface follows the song that is playing. The page background, the player, the menus and the pop-ups all take their colours from the current album art, and fall back to the logo's slate-blue palette when nothing is playing.
 
-### 📃 Queue management
-- View the current playback queue.
-- Add tracks to or remove tracks from the queue.
-- Reorder tracks using drag and drop or keyboard controls.
-- Add all available tracks to the queue.
-- Swipe the mini-player to change tracks or dismiss it.
+> Put on your headphones, pick a song and press play.
 
-### 💿 Playlists
-- Create custom playlists.
-- Add or remove tracks.
-- Rename and delete playlists.
-- Play a playlist or play it in shuffle mode.
-- Sort playlists by recent activity, name or number of songs.
-- Sort playlist tracks by added order, title or artist.
+## Screenshots
 
-### 🕘 Listening history
-- Automatically keep a record of played tracks.
-- Revisit previously played music.
-- Clear listening history when needed.
+| Landing page | Home |
+|:---:|:---:|
+| ![Landing page](screenshots/landing.png) | ![Home with song cards and genre chips](screenshots/home.png) |
 
-### ☁️ Accounts and cloud sync
-- Sign in with Google.
-- Register and sign in using email and password.
-- Reset a forgotten password.
-- Store playlists, listening history and recent searches in Firebase Firestore.
-- Sync saved music data between signed-in sessions.
-- Continue using the app locally when cloud sign-in is not configured.
+| Genre filter and now playing | Queue |
+|:---:|:---:|
+| ![Genre filter with the mini player](screenshots/genre-filter.png) | ![Queue panel above the mini player](screenshots/queue.png) |
 
-### 🎨 Interface
-- Dark, responsive design for desktop and mobile screens.
-- Album-art-inspired card colours and player tints.
-- Song artwork, artist details and genre tags.
-- Animated playback indicators and smooth interface transitions.
-- Compact navigation and a floating mini-player.
+| Playlists | History |
+|:---:|:---:|
+| ![Playlists with collage thumbnails](screenshots/playlists.png) | ![Play history](screenshots/history.png) |
 
----
+## Features
 
-## 🖥️ Live Demo
+### Browsing and search
+- **Landing page** with the logo, a short description, **Sign in** and **Listen as guest**. Returning signed-in users skip it.
+- **Song cards** in a responsive grid (4 per row on large screens, then 3, 2 and 1) with album art, genre tags, title and artist. Long names scroll sideways in a loop.
+- **Genre chips**: `16D` and `8D` are always pinned first, followed by the genres with the most songs (up to 10), newest first.
+- **Search** across title, artist and genre, with **recent searches** under the search bar.
+- **Clickable tags, titles and artists**: click any of them on a card to search for it.
+- The top bar collapses as you scroll and comes back when you scroll up.
 
-**[Open MusicVerse](https://musicverse0007.web.app/)**
+### Player
+- **Mini player** with shuffle, previous, play/pause, next, repeat (off, all, one), a volume pop-up and a seek bar.
+- **Swipe gestures** on the mini player: left or right for next and previous, down to dismiss.
+- **Queue panel** with drag-and-drop reordering, remove, clear, "Add all", and an **Autoplay** switch that keeps similar songs coming when the queue ends.
+- **Album art menu** on every card: *Shuffle play*, *Play next*, *Add to queue*, *Add to playlist*.
+- **Media keys and Bluetooth controls** through the Media Session API (play, pause, previous, next and seek, with artwork).
+- The **browser tab title** shows the song in the mini player (▶ playing, ⏸ paused).
 
----
+### Library
+- **Playlists**: create, rename, delete, sort (Recent, Name, Most songs), add songs with a built-in search, and play or shuffle a whole playlist. Thumbnails show 1, 2, 3 or a 4-song collage of the album art.
+- **History** of played songs (last 500) with timestamps.
+- **Accounts** with Google or email and password. Playlists, history and recent searches are saved to your account and merged across devices.
+- Everything also works as a **guest**; data then stays in the browser's local storage.
 
-## 🛠️ Built With
+### Look and feel
+- **Dynamic colours** taken from the album art for the background, mini player, queue, menus, dialogs and toasts.
+- Frosted-glass surfaces, a soft glow that follows the cursor, and springy click and hover animations.
+- Fully responsive, from large desktops to small phones, including landscape.
+- Keyboard accessible, with focus styles, ARIA labels, and support for `prefers-reduced-motion`.
 
-| Technology | Usage |
+## Tech stack
+
+| Area | What is used |
 |---|---|
-| HTML5 | Application structure and audio elements |
-| CSS3 | Responsive layout, themes, animations and visual effects |
-| JavaScript (ES6+) | Music catalogue, playback, search and application logic |
-| Firebase Authentication | Google and email/password authentication |
-| Cloud Firestore | User data storage and synchronisation |
-| LocalStorage | Local persistence for playlists, history and searches |
-| Firebase Hosting | Deployment and hosting |
-| Google Fonts | Open Sans typography |
+| Front end | HTML5, CSS3 (custom properties, container queries, `backdrop-filter`), vanilla JavaScript (ES6+) |
+| Audio | HTML5 `Audio`, Media Session API |
+| Colours | Canvas-based dominant colour extraction from album art |
+| Accounts and sync | Firebase Authentication (Google, email/password) and Cloud Firestore |
+| Local data | `localStorage` for guests (`mv.playlists`, `mv.history`, `mv.searches`) |
+| Hosting | Firebase Hosting |
 
-MusicVerse is a lightweight client-side application. The main interface and application logic are contained in `index.html`; it does not require a frontend framework or a build step.
+## Project structure
 
----
+```
+musicverse/
+├── index.html          # the whole app: markup, styles and scripts
+├── landing.js          # landing page (Sign in / Listen as guest)
+├── logo.png            # header and landing page logo
+├── logo_tab.png        # browser tab icon
+├── screenshots/        # images used in this README
+├── *.jpg               # album art, one per song
+└── *.mp3               # audio, one per song
+```
 
-## 🚀 Run Locally
+## Getting started
 
-### 1. Clone the repository
+No installation or build step is needed. Because the app loads audio, images and Firebase over the network, serve the folder over HTTP instead of opening `index.html` directly:
 
 ```bash
-git clone https://github.com/mananvernekar07/MusicVerse.git
+git clone https://github.com/mananvernekar07/musicverse.git
+cd musicverse
+
+# any static server works, for example:
+python3 -m http.server 8000
 ```
 
-### 2. Open the project folder
+Then open <http://localhost:8000>.
 
-```bash
-cd MusicVerse
-```
+> Opening the file straight from disk (`file://`) still plays music, but the browser blocks reading the album art, so the colours fall back to each song's `colors` values, and sign-in will not work.
 
-### 3. Launch the application
+## Adding songs
 
-Open `index.html` in a modern browser.
+Songs live in the `SONGS` array near the top of the script in `index.html`. Copy a block, paste it at the top of the list, and change the values:
 
-For a local development server, you can use the **Live Server** extension in Visual Studio Code.
-
----
-
-## 🔥 Firebase Setup
-
-Firebase is used for account authentication and synchronising a user's playlists, listening history and recent searches.
-
-To configure your own Firebase project:
-
-1. Open the [Firebase Console](https://console.firebase.google.com/).
-2. Create a Firebase project and register a Web App.
-3. Enable **Google** and **Email/Password** under Authentication sign-in providers.
-4. Create a Cloud Firestore database.
-5. Update the `FIREBASE_CONFIG` object in the Firebase module at the bottom of `index.html` with your project's web configuration.
-6. Add your website's domain to the authorised domains in Firebase Authentication.
-7. Configure Firestore Security Rules so each authenticated user can access only their own data.
-
-The application stores each user's cloud data in a document at:
-
-```text
-users/
-└── USER_UID/
-    ├── playlists
-    ├── history
-    ├── searches
-    └── updated
-```
-
-**Security note:** Firebase web configuration is used by client-side applications and is not a replacement for access control. Set and test Firestore Security Rules before deploying your own instance.
-
----
-
-## 🎵 Add Songs to the Catalogue
-
-The song catalogue is defined by the `SONGS` array in `index.html`.
-
-### 1. Add the media files
-
-Place the song's audio file and artwork in the project directory.
-
-### 2. Add a song object
-
-Add an object to the `SONGS` array. For example:
-
-```javascript
+```js
 {
-    title: "Song Name 16D 🎧",
+    title: "Song Title 16D🎧",
     artist: "Artist Name",
-    image: "songname16d.jpg",
-    audio: "songname16d.mp3",
-    tags: ["16D", "Pop", "Indian Indie"],
-    colors: ["#6d4b4b", "#5a3a3a"]
+    image: "song-title.jpg",           // album art
+    audio: "song-title.mp3",           // audio file
+    tags: ["16D", "Pop", "Synth-Pop"], // every tag becomes a searchable genre
+    colors: ["#a97b65", "#624439"],    // tag and fallback colours [start, end]
+    cardColors: ["#3a2b22", "#34261b"] // card background (optional)
 }
 ```
 
-| Property | Description |
+Then put the image and audio files next to `index.html`. Genre chips, search and the queue update automatically.
+
+### Settings
+
+| Setting | What it does |
 |---|---|
-| `title` | Track title displayed in the app |
-| `artist` | Artist or artists |
-| `image` | Album artwork filename |
-| `audio` | Audio file filename |
-| `tags` | Audio type and genre labels |
-| `colors` | Colours used to theme the track card and player |
+| `NEWEST_AT_TOP` | `true` if you add new songs at the top of the list (used to order genres by newest). |
+| `PINNED_TAGS` | Genres that always come first after "All". Default: `["16D", "8D"]`. |
+| `MAX_CATEGORIES` | How many genre chips to show after "All". The genres with the most songs are kept. |
+| `NUDGES` | The small subscribe and sign-in reminders. Set `enabled: false` to turn one off. |
+| `ABOUT` | Text and links shown in the About dialog (YouTube, Instagram, GitHub, LinkedIn). |
+| `LOGO_BG` / `LOGO_TINT` | Colours used when no song is playing. Change them if you change the logo. |
 
-Use filenames that match the actual files in the repository. The app derives its category filters from the tags in the song catalogue.
+The landing page text, tags and buttons can be edited in the `CONTENT` object at the top of `landing.js`.
 
----
+## Firebase setup
 
-## 📁 Project Structure
+Accounts and cloud sync use Firebase. To use your own project:
 
-```text
-MusicVerse/
-├── index.html                  # Main application, styles and JavaScript
-├── logo.png                    # MusicVerse logo
-├── logo_tab.png                # Browser favicon
-├── firebase.json               # Firebase Hosting configuration
-├── .firebaserc                 # Firebase project association
-├── .gitignore
-├── 404.html                    # Not-found page
-├── deploy.bat                  # Windows deployment helper
-│
-├── *.jpg                       # Song artwork
-└── *.mp3                       # Audio files
+1. Create a project in the [Firebase console](https://console.firebase.google.com) and add a **Web app**.
+2. Paste its config into `FIREBASE_CONFIG` in the `<script type="module">` block at the bottom of `index.html`.
+3. In **Authentication → Sign-in method**, enable **Google** and **Email/Password**.
+4. In **Authentication → Settings → Authorized domains**, add the domain you will host on.
+5. Create a **Firestore** database and use rules so each user can only read and write their own data:
+
+```
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+  }
+}
 ```
 
----
+> Firebase web config values (including the API key) are public identifiers and are meant to be in client code. Access is protected by the security rules and the authorized domains above, not by hiding the key.
 
-## 🚀 Deploy to Firebase Hosting
+If the config is left empty, the site still works normally for guests and the sign-in button explains that accounts are not set up.
 
-The project includes a `deploy.bat` helper for Windows. You can also deploy manually with the Firebase CLI.
+## Deployment
 
-### 1. Install Firebase CLI
+The live site runs on Firebase Hosting:
 
 ```bash
 npm install -g firebase-tools
-```
-
-### 2. Sign in
-
-```bash
 firebase login
-```
-
-### 3. Deploy
-
-Run this command from the project directory:
-
-```bash
+firebase init hosting     # public directory: this folder; single-page app: No
 firebase deploy
 ```
 
-Make sure the Firebase CLI is connected to the intended project before deploying.
+Any static host (GitHub Pages, Netlify, Cloudflare Pages) also works. Just remember to add its domain to the Firebase authorized domains.
 
----
+## Browser support
 
-## 🎧 Listening Recommendation
+Built for current versions of Chrome, Edge, Firefox and Safari, on desktop and mobile. It uses modern CSS (`color-mix`, container queries, `inert`) and the Media Session API; older browsers may fall back to a simpler look.
 
-Headphones or earphones are recommended for 8D and 16D tracks, as these audio effects are designed to be experienced through stereo playback.
+## Disclaimer
 
----
+The 16D and 8D tracks and album art shown on the site belong to their respective artists, labels and rights holders. They are used here for demonstration, and no ownership is claimed. If you fork this project, use audio and artwork you have the right to use.
 
-## ⚠️ Copyright & Disclaimer
-
-MusicVerse is an independent music-listening project. Music recordings, remixes, album artwork, logos and other third-party media remain the property of their respective owners unless otherwise stated.
-
-The project does not claim ownership of third-party content. Before adding, hosting or distributing any audio or artwork, make sure you have the necessary rights or permission. Availability of a track in the app does not imply that it is free to redistribute.
-
----
-
-## 👨‍💻 Developer
+## Author
 
 **Manan Vernekar**
 
-- GitHub: [@mananvernekar07](https://github.com/mananvernekar07)
-- Repository: [MusicVerse](https://github.com/mananvernekar07/MusicVerse)
-- Live application: [musicverse0007.web.app](https://musicverse0007.web.app/)
+[GitHub](https://github.com/mananvernekar07) · [LinkedIn](https://www.linkedin.com/in/manan-vernekar-34a2b5243/) · [YouTube](https://www.youtube.com/@intothemusicverse) · [Instagram](https://www.instagram.com/intothemusicverse/)
 
 ---
 
-<p align="center">
-  <strong>🎧 MusicVerse — Feel the music beyond the ordinary.</strong>
-</p>
+<div align="center">
+
+If you like the project, a ⭐ on the repo is always appreciated.
+
+</div>

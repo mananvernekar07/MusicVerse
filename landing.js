@@ -1,15 +1,15 @@
 /* ===== MusicVerse landing page =====*/
 (function () {
     "use strict";
+
     /* ---------- content (update here) ---------- */
     var CONTENT = {
         title: "MusicVerse",
         text: "Immersive 16D and 8D audio and remixes in one place, with smart search, genre filters, playlists and a queue.",
         text2: "Put on your headphones, pick a song and press play.",
-        features: ["16D & 8D audio", "Smart search", "Genre filters", "Playlists", "Queue & autoplay"],
+        features: ["16D & 8D audio", "Smart search", "Genre filters", "Playlists"],
         signIn: "Sign in",
         guest: "Listen as guest",
-        create: "New here? Create an account",
         note: "No account needed to listen. Sign in to keep your playlists, history and searches on every device."
     };
 
@@ -17,44 +17,104 @@
     var GUEST_KEY = "mv.guest";       // set for this browser session after "Listen as guest"
 
     function read(store, key) { try { return window[store].getItem(key); } catch (e) { return null; } }
-    function write(store, key, val) { try { window[store].setItem(key, val); } catch (e) {} }
-    function drop(store, key) { try { window[store].removeItem(key); } catch (e) {} }
+    function write(store, key, val) { try { window[store].setItem(key, val); } catch (e) { } }
+    function drop(store, key) { try { window[store].removeItem(key); } catch (e) { } }
 
     /* ---------- styles (same palette as the site) ---------- */
-    var css = [
-        "body.landing-open { overflow: hidden; }",
-        ".landing { position: fixed; inset: 0; z-index: 130; display: grid; place-items: center; overflow-y: auto;",
-        "  padding: max(20px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));",
-        "  background: radial-gradient(60% 50% at 18% 8%, rgba(72, 128, 168, .38), transparent 62%),",
-        "              radial-gradient(55% 50% at 88% 92%, rgba(48, 86, 113, .34), transparent 62%),",
-        "              linear-gradient(160deg, #305671 0%, #2e3e48 40%, #1d1f21 75%, #000 100%);",
-        "  opacity: 0; transform: scale(1.02); transition: opacity .45s ease, transform .45s ease; }",
-        ".landing.in { opacity: 1; transform: none; }",
-        ".landing.leaving { opacity: 0; transform: translateY(-16px) scale(.99); pointer-events: none; }",
-        ".landing-orb { position: fixed; border-radius: 50%; filter: blur(70px); opacity: .45; pointer-events: none; animation: landingDrift 16s ease-in-out infinite alternate; }",
-        ".landing-orb.a { width: 340px; height: 340px; left: -90px; top: 10%; background: #3d7ba3; }",
-        ".landing-orb.b { width: 300px; height: 300px; right: -70px; bottom: 6%; background: #305671; animation-delay: -6s; }",
-        "@keyframes landingDrift { to { transform: translate(40px, -30px) scale(1.12); } }",
-        ".landing-card { position: relative; width: min(540px, 100%); padding: clamp(26px, 5vw, 44px) clamp(20px, 5vw, 40px); border-radius: 30px; text-align: center; margin: auto; }",
-        ".landing-logo { width: 104px; height: 104px; margin: 0 auto 18px; border-radius: 26px; }",
-        ".landing-logo img { display: block; width: 100%; height: 100%; border-radius: 26px; object-fit: cover; }",
-        ".landing-logo.glow::before { opacity: 1; border-radius: 26px; box-shadow: 0 0 36px 6px rgba(120, 180, 220, .32); }",
-        ".landing-title { margin: 0; font-family: 'Open Sans', system-ui, Arial, sans-serif; font-size: clamp(40px, 10vw, 58px); font-weight: 700; line-height: 1.05; letter-spacing: -.01em; color: #fff; }",
-        ".landing-text { margin: 16px 0 0; font-size: 15px; line-height: 1.55; color: rgba(255, 255, 255, .9); }",
-        ".landing-text.dim { margin-top: 6px; color: rgba(255, 255, 255, .68); }",
-        ".landing-features { list-style: none; margin: 18px 0 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }",
-        ".landing-features li { padding: 7px 13px; border-radius: 999px; background: var(--chip, rgba(255, 255, 255, .1)); font-size: 12.5px; color: rgba(255, 255, 255, .92); }",
-        ".landing-bars { display: flex; align-items: flex-end; justify-content: center; gap: 4px; height: 22px; margin-top: 22px; opacity: .55; }",
-        ".landing-bars b { width: 4px; height: 6px; border-radius: 2px; background: #fff; animation: landingBar 1s ease-in-out infinite; }",
-        ".landing-bars b:nth-child(2n) { animation-delay: .2s; } .landing-bars b:nth-child(3n) { animation-delay: .45s; } .landing-bars b:nth-child(5n) { animation-delay: .7s; }",
-        "@keyframes landingBar { 0%, 100% { height: 5px; } 50% { height: 20px; } }",
-        ".landing-actions { display: flex; flex-direction: column; gap: 10px; margin-top: 22px; }",
-        ".landing-actions .pill { padding: 14px 22px; font-size: 15px; font-weight: 700; }",
-        "@media (min-width: 480px) { .landing-actions { flex-direction: row; } .landing-actions .pill { flex: 1; } }",
-        ".landing-create { margin-top: 14px; }",
-        ".landing-note { margin: 14px 0 0; font-size: 12px; line-height: 1.5; color: rgba(255, 255, 255, .62); }",
-        "@media (prefers-reduced-motion: reduce) { .landing, .landing * { transition: none !important; animation: none !important; } }"
-    ].join("\n");
+    var css = `
+body.landing-open { overflow: hidden; }
+
+.landing {
+    position: fixed; inset: 0; height: 100vh; height: 100dvh; z-index: 130;
+    display: grid; place-items: center; overflow: hidden;
+    padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) calc(max(16px, env(safe-area-inset-bottom)) + 3vh) max(16px, env(safe-area-inset-left));
+}
+.landing.leaving { pointer-events: none; }
+.landing-card:focus { outline: none; }
+
+/* the home page stays visible behind, blurred and dimmed; it clears up when the card closes */
+.landing-backdrop {
+    position: absolute; inset: 0;
+    background: rgba(0, 0, 0, .42);
+    -webkit-backdrop-filter: blur(16px) saturate(1.15); backdrop-filter: blur(16px) saturate(1.15);
+    opacity: 0; transition: opacity .5s ease;
+}
+.landing.in .landing-backdrop { opacity: 1; }
+.landing.leaving .landing-backdrop { opacity: 0; }
+
+/* the card bounces up like the mini player and the music cards (translate / scale are separate from the fit-to-screen transform) */
+.landing-card {
+    position: relative; width: min(500px, 100%);
+    padding: clamp(26px, 5vh, 46px) clamp(22px, 5vw, 42px);
+    border-radius: 30px; text-align: center;
+    background-color: rgba(8, 12, 16, .5);
+    box-shadow: 0 30px 80px rgba(0, 0, 0, .55);
+    transform: scale(var(--fit, 1));
+    translate: 0 80px; scale: .9; opacity: 0;
+    transition: translate .7s cubic-bezier(.34, 1.56, .64, 1), scale .7s cubic-bezier(.34, 1.56, .64, 1), opacity .35s ease;
+}
+.landing.in .landing-card { translate: 0 0; scale: 1; opacity: 1; }
+@media (hover: hover) {
+    .landing.in:not(.leaving) .landing-card:hover {
+        translate: 0 -10px; scale: 1.015;
+        box-shadow: 0 44px 100px rgba(0, 0, 0, .65);
+        transition: translate .5s cubic-bezier(.34, 1.56, .64, 1), scale .5s cubic-bezier(.34, 1.56, .64, 1), box-shadow .3s ease, opacity .35s ease;
+    }
+}
+.landing.leaving .landing-card { translate: 0 26px; scale: .96; opacity: 0; transition-duration: .35s; transition-timing-function: ease; }
+
+.landing-logo { width: clamp(88px, 17vh, 132px); height: clamp(88px, 17vh, 132px); margin: 0 auto clamp(14px, 2.6vh, 22px); border-radius: 30px; }
+.landing-logo img { display: block; width: 100%; height: 100%; border-radius: 30px; object-fit: cover; }
+.landing-logo.glow::before { opacity: 1; border-radius: 30px; box-shadow: 0 0 36px 6px rgba(120, 180, 220, .32); }
+
+.landing-title { margin: 0; font-family: 'Open Sans', system-ui, Arial, sans-serif; font-size: clamp(30px, 7.5vw, 40px); font-weight: 700; line-height: 1.1; letter-spacing: -.015em; color: #fff; text-wrap: balance; }
+.landing-text { margin: clamp(18px, 3.2vh, 26px) 0 0; font-size: 15.5px; line-height: 1.6; color: rgba(255, 255, 255, .9); }
+.landing-text.dim { margin-top: 8px; color: rgba(255, 255, 255, .68); }
+
+/* tags and buttons float like the cards on the home page: a soft shadow, and they lift when hovered */
+.landing-features { list-style: none; margin: clamp(16px, 3vh, 24px) 0 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 8px; }
+.landing-features li {
+    padding: 6px 11px; border-radius: 999px; font-size: 12px; color: #fff; cursor: default;
+    background: linear-gradient(135deg, #2c5673, #182f40); border: 1px solid rgba(255, 255, 255, .14);
+    box-shadow: 0 5px 18px rgba(0, 0, 0, .4);
+}
+.landing-actions { display: flex; flex-direction: column; gap: 12px; margin-top: clamp(26px, 5vh, 38px); }
+.landing-actions .pill {
+    padding: 15px 22px; font-size: 15px; font-weight: 700;
+    box-shadow: 0 6px 22px rgba(0, 0, 0, .45);
+    transition: background .2s ease;
+}
+.landing-actions .pill.bounce, .landing-actions .pill.bounce-soft { animation: none; }   /* the site-wide click bounce is off for these two buttons */
+.landing-actions .pill:not(.primary) { background: rgba(255, 255, 255, .14); border: 1px solid rgba(255, 255, 255, .22); }
+@media (hover: hover) {
+    .landing-logo.glow:hover::before { box-shadow: 0 0 46px 10px rgba(120, 180, 220, .42); }
+}
+@media (min-width: 480px) { .landing-actions { flex-direction: row; } .landing-actions .pill { flex: 1; } }
+@media (max-width: 479px) {
+    .landing-card { padding-top: 24px; padding-bottom: 22px; }
+    .landing-logo { width: clamp(80px, 14vh, 104px); height: clamp(80px, 14vh, 104px); margin-bottom: 14px; }
+    .landing-text { font-size: 15px; margin-top: 18px; }
+    .landing-actions { margin-top: 22px; gap: 10px; }
+    .landing-note { margin-top: 14px; }
+}
+@media (max-width: 479px) { .landing-features { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .landing-features li { text-align: center; padding: 8px 10px; } }
+
+.landing-note { margin: clamp(16px, 3vh, 22px) 0 0; font-size: 12px; line-height: 1.5; color: rgba(255, 255, 255, .62); }
+
+/* short screens: drop the extras first; wide-and-short (phones on their side): logo on the left, text on the right */
+@media (max-height: 700px) { .landing-text.dim { display: none; } }
+@media (max-height: 600px) { .landing-note { display: none; } }
+@media (orientation: landscape) and (max-height: 560px) {
+    .landing-card { width: min(780px, 100%); display: grid; grid-template-columns: auto 1fr; column-gap: 28px; align-items: center; text-align: left; }
+    .landing-logo { grid-column: 1; grid-row: 1 / span 6; margin: 0; width: clamp(80px, 30vh, 130px); height: clamp(80px, 30vh, 130px); }
+    .landing-card > :not(.landing-logo) { grid-column: 2; }
+    .landing-features { justify-content: flex-start; }
+    .landing-actions { margin-top: 18px; }
+    .landing-note { margin-top: 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) { .landing, .landing * { transition: none !important; animation: none !important; } }
+`;
     var style = document.createElement("style");
     style.textContent = css;
     document.head.appendChild(style);
@@ -66,27 +126,41 @@
     el.className = "landing";
     el.id = "landing";
     el.hidden = true;
-    el.setAttribute("role", "region");
+    el.setAttribute("role", "dialog");
+    el.setAttribute("aria-modal", "true");
     el.setAttribute("aria-labelledby", "landingTitle");
-    var bars = "";
-    for (var i = 0; i < 11; i++) bars += "<b></b>";
     el.innerHTML =
-        '<div class="landing-orb a" aria-hidden="true"></div><div class="landing-orb b" aria-hidden="true"></div>' +
-        '<div class="landing-card glass">' +
-            '<span class="logo-wrap glow landing-logo"><img src="logo.png" alt="MusicVerse logo"></span>' +
-            '<h2 class="landing-title" id="landingTitle">' + esc(CONTENT.title) + '</h2>' +
-            '<p class="landing-text">' + esc(CONTENT.text) + '</p>' +
-            '<p class="landing-text dim">' + esc(CONTENT.text2) + '</p>' +
-            '<ul class="landing-features">' + CONTENT.features.map(function (f) { return "<li>" + esc(f) + "</li>"; }).join("") + '</ul>' +
-            '<div class="landing-bars" aria-hidden="true">' + bars + '</div>' +
-            '<div class="landing-actions">' +
-                '<button class="pill primary glow" id="landingSignIn" type="button">' + esc(CONTENT.signIn) + '</button>' +
-                '<button class="pill glow" id="landingGuest" type="button">' + esc(CONTENT.guest) + '</button>' +
-            '</div>' +
-            '<button class="link-btn landing-create" id="landingCreate" type="button">' + esc(CONTENT.create) + '</button>' +
-            '<p class="landing-note">' + esc(CONTENT.note) + '</p>' +
+        '<div class="landing-backdrop" aria-hidden="true"></div>' +
+        '<div class="landing-card glass" id="landingCard" tabindex="-1">' +
+        '<span class="logo-wrap glow landing-logo"><img src="logo.png" alt="MusicVerse logo"></span>' +
+        '<h2 class="landing-title glow-text" id="landingTitle">' + esc(CONTENT.title) + '</h2>' +
+        '<ul class="landing-features">' + CONTENT.features.map(function (f) { return '<li class="glow">' + esc(f) + "</li>"; }).join("") + '</ul>' +
+        '<p class="landing-text">' + esc(CONTENT.text) + '</p>' +
+        '<p class="landing-text dim">' + esc(CONTENT.text2) + '</p>' +
+        '<div class="landing-actions">' +
+        '<button class="pill primary glow" id="landingSignIn" type="button">' + esc(CONTENT.signIn) + '</button>' +
+        '<button class="pill glow" id="landingGuest" type="button">' + esc(CONTENT.guest) + '</button>' +
+        '</div>' +
+        '<p class="landing-note">' + esc(CONTENT.note) + '</p>' +
         '</div>';
     document.body.appendChild(el);
+    var card = document.getElementById("landingCard");
+
+    /* ---------- fit: the whole card is always visible, on any screen shape ---------- */
+    function fit() {
+        if (el.hidden) return;
+        card.style.setProperty("--fit", "1");   // measure at full size first
+        var cs = getComputedStyle(el);
+        var availW = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+        var availH = el.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+        if (availW <= 0 || availH <= 0) return;
+        var s = Math.min(1, availW / card.offsetWidth, availH / card.offsetHeight);
+        card.style.setProperty("--fit", String(Math.floor(s * 1000) / 1000));
+    }
+    window.addEventListener("resize", fit);
+    window.addEventListener("orientationchange", function () { setTimeout(fit, 150); });
+    if (window.ResizeObserver) new ResizeObserver(fit).observe(el);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
 
     /* ---------- show / hide ---------- */
     // The rest of the page is switched off (not clickable, not reachable with Tab) while the landing page is open
@@ -106,12 +180,13 @@
         el.hidden = false;
         document.body.classList.add("landing-open");
         pageParts().forEach(function (p) { p.inert = true; });
+        fit();
         requestAnimationFrame(function () { requestAnimationFrame(function () { el.classList.add("in"); }); });
-        setTimeout(function () { var b = document.getElementById("landingSignIn"); if (b) b.focus({ preventScroll: true }); }, 60);
+        setTimeout(function () { card.focus({ preventScroll: true }); }, 80);
     }
 
     function hideLanding() {
-        if (el.hidden) return;
+        if (el.hidden || el.classList.contains("leaving")) return;
         el.classList.add("leaving");
         document.body.classList.remove("landing-open");
         pageParts().forEach(function (p) { p.inert = false; });
@@ -121,7 +196,7 @@
             el.classList.remove("leaving", "in");
             if (typeof measureSpacer === "function") measureSpacer();
             if (typeof measureMarquees === "function") measureMarquees();
-        }, 400);
+        }, 500);
     }
 
     // No mini pop-ups (subscribe / sign-in reminders) while the landing page is open
@@ -138,9 +213,6 @@
     });
     document.getElementById("landingSignIn").addEventListener("click", function () {
         if (typeof openSignIn === "function") openSignIn("in");
-    });
-    document.getElementById("landingCreate").addEventListener("click", function () {
-        if (typeof openSignIn === "function") openSignIn("up");
     });
 
     /* ---------- follows the account: signing in closes it, signing out brings it back ---------- */

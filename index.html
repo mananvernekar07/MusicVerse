@@ -5,17 +5,20 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <title>Into The MusicVerse</title>
-    <meta name="description" content="Into The MusicVerse: immersive 16D and 8D audio and remixes in one place, with smart search, genre filters, playlists and a queue.">
+    <meta name="description"
+        content="Into The MusicVerse: immersive 16D and 8D audio and remixes in one place, with smart search, genre filters, playlists and a queue.">
     <link rel="canonical" href="https://musicverse0007.web.app/">
     <meta name="theme-color" content="#1d1f21">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Into The MusicVerse">
     <meta property="og:title" content="Into The MusicVerse">
-    <meta property="og:description" content="Into The MusicVerse: immersive 16D and 8D audio and remixes in one place, with smart search, genre filters, playlists and a queue.">
+    <meta property="og:description"
+        content="Into The MusicVerse: immersive 16D and 8D audio and remixes in one place, with smart search, genre filters, playlists and a queue.">
     <meta property="og:url" content="https://musicverse0007.web.app/">
     <meta property="og:image" content="https://musicverse0007.web.app/logo.png">
     <meta name="twitter:card" content="summary">
-    <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Into The MusicVerse","alternateName":"MusicVerse","url":"https://musicverse0007.web.app/"}</script>
+    <script
+        type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Into The MusicVerse","alternateName":"MusicVerse","url":"https://musicverse0007.web.app/"}</script>
     <link rel="icon" type="image/png" href="logo_tab.png">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -31,13 +34,22 @@
             --text: #fff;
             --text-dim: #aaa;
             --chip: rgba(255, 255, 255, .1);
-            --accent: #6f8fa8;   /* ring colour of the current song's card; JS updates it */
-            --tint: linear-gradient(135deg, rgba(48, 86, 113, .45), rgba(29, 31, 33, .45));   /* glass tint: song colours while playing, logo colours otherwise */
+            --mini-gap: 36px;
+            /* space under the mini player (keeps it clear of the phone's gesture bar); pop-ups and the queue follow it */
+            --accent: #6f8fa8;
+            /* ring colour of the current song's card; JS updates it */
+            --tint: linear-gradient(135deg, rgba(48, 86, 113, .45), rgba(29, 31, 33, .45));
+            /* glass tint: song colours while playing, logo colours otherwise */
         }
 
-        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
 
-        html { -webkit-text-size-adjust: 100%; }
+        html {
+            -webkit-text-size-adjust: 100%;
+        }
 
         body {
             margin: 0;
@@ -59,7 +71,9 @@
 
         /* ===== 2. Top bar: brand, search, chips ===== */
         /* The bar is fixed and a spacer holds its place, so collapsing it never shifts the page */
-        .top-spacer { height: 150px; }
+        .top-spacer {
+            height: 150px;
+        }
 
         .topbar {
             position: fixed;
@@ -88,11 +102,29 @@
             text-decoration: none;
         }
 
-        .logo-wrap { display: block; line-height: 0; border-radius: 14px; isolation: isolate; }
+        .logo-wrap {
+            display: block;
+            line-height: 0;
+            border-radius: 14px;
+            isolation: isolate;
+        }
+
         /* the glow sits behind the logo, so it only shows around its borders */
-        .logo-wrap.glow::before { z-index: -1; box-shadow: 0 0 12px 2px rgba(255, 255, 255, .3); }
-        .logo-wrap.glow::after { display: none; }
-        .brand-logo { width: 56px; height: 56px; border-radius: 14px; object-fit: cover; }
+        .logo-wrap.glow::before {
+            z-index: -1;
+            box-shadow: 0 0 12px 2px rgba(255, 255, 255, .3);
+        }
+
+        .logo-wrap.glow::after {
+            display: none;
+        }
+
+        .brand-logo {
+            width: 56px;
+            height: 56px;
+            border-radius: 14px;
+            object-fit: cover;
+        }
 
         .brand h1 {
             margin: 0;
@@ -104,11 +136,26 @@
             font-family: "Open Sans", "Noto Sans", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
         }
 
-        .brand-main { font-size: 38px; font-weight: 700; letter-spacing: -.01em; }
+        .brand-main {
+            font-size: 38px;
+            font-weight: 700;
+            letter-spacing: -.01em;
+        }
 
         /* Search bar (YouTube Music style) */
-        .search-slot { grid-area: search; justify-self: center; width: 100%; max-width: 620px; }
-        .search { position: relative; z-index: 5; }   /* keeps the recent-searches list above the chips */
+        .search-slot {
+            grid-area: search;
+            justify-self: center;
+            width: 100%;
+            max-width: 620px;
+        }
+
+        .search {
+            position: relative;
+            z-index: 5;
+        }
+
+        /* keeps the recent-searches list above the chips */
 
         .search input {
             width: 100%;
@@ -119,12 +166,19 @@
             outline: none;
             background: var(--chip);
             color: var(--text);
-            font-size: 16px;   /* 16px stops phones from zooming in on focus */
+            font-size: 16px;
+            /* 16px stops phones from zooming in on focus */
             transition: background .2s, border-color .2s;
         }
 
-        .search input::placeholder { color: var(--text-dim); }
-        .search input:focus { background: rgba(255, 255, 255, .18); border-color: rgba(255, 255, 255, .25); }
+        .search input::placeholder {
+            color: var(--text-dim);
+        }
+
+        .search input:focus {
+            background: rgba(255, 255, 255, .18);
+            border-color: rgba(255, 255, 255, .25);
+        }
 
         .icon-search {
             position: absolute;
@@ -151,8 +205,14 @@
             cursor: pointer;
         }
 
-        .clear:hover { background: rgba(255, 255, 255, .1); color: #fff; }
-        .search.has-text .clear { display: block; }
+        .clear:hover {
+            background: rgba(255, 255, 255, .1);
+            color: #fff;
+        }
+
+        .search.has-text .clear {
+            display: block;
+        }
 
         /* Quick-search icon: only visible while the bar is collapsed */
         .search-toggle {
@@ -168,7 +228,9 @@
             cursor: pointer;
         }
 
-        .search-toggle:hover { background: rgba(255, 255, 255, .2); }
+        .search-toggle:hover {
+            background: rgba(255, 255, 255, .2);
+        }
 
         /* Menu button (top right): opens History and Playlists */
         .nav-toggle {
@@ -184,7 +246,9 @@
             cursor: pointer;
         }
 
-        .nav-toggle:hover { background: rgba(255, 255, 255, .2); }
+        .nav-toggle:hover {
+            background: rgba(255, 255, 255, .2);
+        }
 
         /* Account button (left of the menu): a person icon, or your photo / first letter once signed in */
         .account-toggle {
@@ -205,14 +269,38 @@
             cursor: pointer;
         }
 
-        .account-toggle:hover { background: rgba(255, 255, 255, .2); }
-        .account-toggle.signed-in { background: #fff; color: #000; }
-        .account-toggle img { display: block; width: 100%; height: 100%; object-fit: cover; }
+        .account-toggle:hover {
+            background: rgba(255, 255, 255, .2);
+        }
+
+        .account-toggle.signed-in {
+            background: #fff;
+            color: #000;
+        }
+
+        .account-toggle img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
 
         /* On the History / Playlists pages the search and chips are not needed */
-        body.on-page .search-slot, body.on-page .chips { display: none !important; }
-        body.on-page .search-toggle { display: grid !important; }   /* the search button stays; it takes you back to the songs with search open */
-        body.on-page .topbar { grid-template-columns: 1fr auto auto auto; grid-template-areas: "brand searchbtn account menu"; row-gap: 0; }
+        body.on-page .search-slot,
+        body.on-page .chips {
+            display: none !important;
+        }
+
+        body.on-page .search-toggle {
+            display: grid !important;
+        }
+
+        /* the search button stays; it takes you back to the songs with search open */
+        body.on-page .topbar {
+            grid-template-columns: 1fr auto auto auto;
+            grid-template-areas: "brand searchbtn account menu";
+            row-gap: 0;
+        }
 
         /* Recent searches under the search bar */
         .shist {
@@ -232,23 +320,80 @@
             box-shadow: 0 12px 30px rgba(0, 0, 0, .45);
         }
 
-        .sh-head { display: flex; align-items: center; justify-content: space-between; padding: 6px 8px; font-size: 12px; color: rgba(255, 255, 255, .7); }
-        .sh-clear { padding: 5px 11px; border: none; border-radius: 999px; background: var(--chip); color: #fff; font-size: 12px; cursor: pointer; }
-        .sh-item { display: flex; align-items: center; gap: 10px; padding: 9px 8px; border-radius: 10px; font-size: 14px; cursor: pointer; }
-        .sh-item:hover { background: rgba(255, 255, 255, .1); }
-        .sh-item svg { width: 16px; height: 16px; flex: 0 0 auto; opacity: .7; }
-        .sh-item span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .sh-x { width: 28px; height: 28px; border: none; border-radius: 50%; background: transparent; color: rgba(255, 255, 255, .7); font-size: 18px; cursor: pointer; }
-        .sh-x:hover { background: rgba(255, 255, 255, .15); color: #fff; }
+        .sh-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 6px 8px;
+            font-size: 12px;
+            color: rgba(255, 255, 255, .7);
+        }
+
+        .sh-clear {
+            padding: 5px 11px;
+            border: none;
+            border-radius: 999px;
+            background: var(--chip);
+            color: #fff;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        .sh-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 8px;
+            border-radius: 10px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .sh-item:hover {
+            background: rgba(255, 255, 255, .1);
+        }
+
+        .sh-item svg {
+            width: 16px;
+            height: 16px;
+            flex: 0 0 auto;
+            opacity: .7;
+        }
+
+        .sh-item span {
+            flex: 1;
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .sh-x {
+            width: 28px;
+            height: 28px;
+            border: none;
+            border-radius: 50%;
+            background: transparent;
+            color: rgba(255, 255, 255, .7);
+            font-size: 18px;
+            cursor: pointer;
+        }
+
+        .sh-x:hover {
+            background: rgba(255, 255, 255, .15);
+            color: #fff;
+        }
 
         /* Category chips: one row that scrolls sideways */
         .chips {
-            position: relative;   /* keeps the logo glow behind the chips */
+            position: relative;
+            /* keeps the logo glow behind the chips */
             grid-area: chips;
             min-width: 0;
             display: flex;
             gap: 8px;
-            padding: 8px 10px;   /* room so the chip glow is not clipped */
+            padding: 8px 10px;
+            /* room so the chip glow is not clipped */
             margin: -8px -10px;
             overflow-x: auto;
             scrollbar-width: none;
@@ -256,7 +401,9 @@
             -webkit-overflow-scrolling: touch;
         }
 
-        .chips::-webkit-scrollbar { display: none; }
+        .chips::-webkit-scrollbar {
+            display: none;
+        }
 
         .chip {
             flex: 0 0 auto;
@@ -272,8 +419,14 @@
             transition: background .2s;
         }
 
-        .chip:hover { background: rgba(255, 255, 255, .18); }
-        .chip.active { background: #fff; color: #000; }
+        .chip:hover {
+            background: rgba(255, 255, 255, .18);
+        }
+
+        .chip.active {
+            background: #fff;
+            color: #000;
+        }
 
         /* Scrolled down: search hides, chips move up beside the brand, search icon appears */
         .topbar.compact {
@@ -284,24 +437,42 @@
             padding-bottom: 8px;
         }
 
-        .topbar.compact .search-slot { display: none; }
-        .topbar.compact .search-toggle { display: grid; }
-        .topbar.compact .logo-wrap { border-radius: 10px; }
-        .topbar.compact .brand-logo { width: 40px; height: 40px; border-radius: 10px; }
-        .topbar.compact .brand-main { font-size: 24px; }
+        .topbar.compact .search-slot {
+            display: none;
+        }
+
+        .topbar.compact .search-toggle {
+            display: grid;
+        }
+
+        .topbar.compact .logo-wrap {
+            border-radius: 10px;
+        }
+
+        .topbar.compact .brand-logo {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+        }
+
+        .topbar.compact .brand-main {
+            font-size: 24px;
+        }
 
         /* ===== 3. Song cards ===== */
         main {
             max-width: 1700px;
             margin: 0 auto;
-            padding: 16px max(30px, env(safe-area-inset-right)) calc(110px + env(safe-area-inset-bottom)) max(30px, env(safe-area-inset-left));
+            padding: 16px max(30px, env(safe-area-inset-right)) calc(var(--mini-gap) + 110px + env(safe-area-inset-bottom)) max(30px, env(safe-area-inset-left));
         }
 
         .cards-wrapper {
             display: grid;
-            grid-template-columns: repeat(4, minmax(0, 1fr));   /* four cards per row; fewer on smaller screens (see section 5) */
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            /* four cards per row; fewer on smaller screens (see section 5) */
             gap: clamp(14px, 1.8vw, 28px);
-            align-items: stretch;   /* cards in a row share the same height */
+            align-items: stretch;
+            /* cards in a row share the same height */
         }
 
         .card {
@@ -310,7 +481,8 @@
             padding-bottom: 18px;
             border-radius: 20px;
             border: 1px solid rgba(255, 255, 255, .07);
-            background: #121212;   /* replaced per song by JS */
+            background: #121212;
+            /* replaced per song by JS */
             box-shadow: 0 5px 20px rgba(0, 0, 0, .4);
             overflow: hidden;
             transition: transform .3s ease, box-shadow .3s ease;
@@ -320,35 +492,102 @@
         }
 
         @media (hover: hover) {
-            .card:hover { transform: translateY(-6px); box-shadow: 0 22px 50px rgba(0, 0, 0, .6); }
-            .card:hover .art img { transform: scale(1.03); }
-            .art:hover .art-badge { opacity: 1; transform: scale(1); }
-            .card.playing .art:hover .eq { display: none; }
-            .card.playing .art:hover .i-pause { display: block; }
+            .card:hover {
+                transform: translateY(-6px);
+                box-shadow: 0 22px 50px rgba(0, 0, 0, .6);
+            }
+
+            .card:hover .art img {
+                transform: scale(1.03);
+            }
+
+            .art:hover .art-badge {
+                opacity: 1;
+                transform: scale(1);
+            }
+
+            .card.playing .art:hover .eq {
+                display: none;
+            }
+
+            .card.playing .art:hover .i-pause {
+                display: block;
+            }
         }
 
         /* Everything inside a card scales with the card's own width, so it looks right at any screen size */
-        .card { container-type: inline-size; }
-        .card .tags { padding: clamp(8px, 4cqi, 15px); gap: clamp(4px, 1.6cqi, 6px); }
-        .card .tag { padding: .4em .95em; font-size: clamp(10px, 3.6cqi, 12px); }
-        .card .content { padding: 0 clamp(10px, 4.5cqi, 15px); }
-        .card h2 { font-size: clamp(14px, 6.4cqi, 23px); }
-        .card .artist { font-size: clamp(11px, 4cqi, 14px); }
-        .card .art-badge { right: 8px; bottom: 8px; width: clamp(30px, 12cqi, 40px); height: clamp(30px, 12cqi, 40px); }
-        .card .art-menu { top: 8px; right: 8px; width: clamp(30px, 11cqi, 38px); height: clamp(30px, 11cqi, 38px); }
+        .card {
+            container-type: inline-size;
+        }
+
+        .card .tags {
+            padding: clamp(8px, 4cqi, 15px);
+            gap: clamp(4px, 1.6cqi, 6px);
+        }
+
+        .card .tag {
+            padding: .4em .95em;
+            font-size: clamp(10px, 3.6cqi, 12px);
+        }
+
+        .card .content {
+            padding: 0 clamp(10px, 4.5cqi, 15px);
+        }
+
+        .card h2 {
+            font-size: clamp(14px, 6.4cqi, 23px);
+        }
+
+        .card .artist {
+            font-size: clamp(11px, 4cqi, 14px);
+        }
+
+        .card .art-badge {
+            right: 8px;
+            bottom: 8px;
+            width: clamp(30px, 12cqi, 40px);
+            height: clamp(30px, 12cqi, 40px);
+        }
+
+        .card .art-menu {
+            top: 8px;
+            right: 8px;
+            width: clamp(30px, 11cqi, 38px);
+            height: clamp(30px, 11cqi, 38px);
+        }
 
         /* Tags, song names and artist names are clickable: they search for that word */
-        .card .tag, .card .song-title .mq, .card .artist .mq { cursor: pointer; }
+        .card .tag,
+        .card .song-title .mq,
+        .card .artist .mq {
+            cursor: pointer;
+        }
+
         @media (hover: hover) {
-            .card .song-title .mq:hover, .card .artist .mq:hover { text-decoration: underline; }
+
+            .card .song-title .mq:hover,
+            .card .artist .mq:hover {
+                text-decoration: underline;
+            }
         }
 
         /* The song that is playing or paused */
-        .card.current { box-shadow: 0 0 0 2px var(--accent), 0 16px 40px rgba(0, 0, 0, .5); }
+        .card.current {
+            box-shadow: 0 0 0 2px var(--accent), 0 16px 40px rgba(0, 0, 0, .5);
+        }
 
         /* Album art: click to play or pause */
-        .art-wrap { position: relative; margin: 7px; }
-        .art { position: relative; border-radius: 15px; overflow: hidden; cursor: pointer; }
+        .art-wrap {
+            position: relative;
+            margin: 7px;
+        }
+
+        .art {
+            position: relative;
+            border-radius: 15px;
+            overflow: hidden;
+            cursor: pointer;
+        }
 
         /* Hamburger on the album art (top right), same colour as the play badge: opens the song options */
         .art-menu {
@@ -363,13 +602,16 @@
             padding: 0;
             border: 1px solid rgba(255, 255, 255, .25);
             border-radius: 50%;
-            background: rgba(0, 0, 0, .6);   /* replaced by the card's tag gradient */
+            background: rgba(0, 0, 0, .6);
+            /* replaced by the card's tag gradient */
             color: #fff;
             cursor: pointer;
             transition: transform .2s ease;
         }
 
-        .art-menu:hover { transform: scale(1.08); }
+        .art-menu:hover {
+            transform: scale(1.08);
+        }
 
         .art img {
             display: block;
@@ -390,7 +632,8 @@
             display: grid;
             place-items: center;
             border-radius: 50%;
-            background: rgba(0, 0, 0, .6);   /* replaced by the card's tag gradient */
+            background: rgba(0, 0, 0, .6);
+            /* replaced by the card's tag gradient */
             border: 1px solid rgba(255, 255, 255, .25);
             color: #fff;
             opacity: 0;
@@ -399,19 +642,67 @@
             pointer-events: none;
         }
 
-        .card.current .art-badge { opacity: 1; transform: scale(1); }
-        .art-badge.pop { animation: pop .35s ease; }
-        @keyframes pop { 50% { transform: scale(1.25); } }
+        .card.current .art-badge {
+            opacity: 1;
+            transform: scale(1);
+        }
 
-        .art-badge .eq, .art-badge .i-pause { display: none; }
-        .card.playing .art-badge .i-play { display: none; }
-        .card.playing .art-badge .eq { display: flex; }
+        .art-badge.pop {
+            animation: pop .35s ease;
+        }
 
-        .eq { align-items: flex-end; gap: 3px; height: 16px; }
-        .eq b { width: 3px; height: 4px; border-radius: 2px; background: #fff; animation: eq .9s ease-in-out infinite; }
-        .eq b:nth-child(2) { animation-delay: .25s; }
-        .eq b:nth-child(3) { animation-delay: .5s; }
-        @keyframes eq { 0%, 100% { height: 4px; } 50% { height: 16px; } }
+        @keyframes pop {
+            50% {
+                transform: scale(1.25);
+            }
+        }
+
+        .art-badge .eq,
+        .art-badge .i-pause {
+            display: none;
+        }
+
+        .card.playing .art-badge .i-play {
+            display: none;
+        }
+
+        .card.playing .art-badge .eq {
+            display: flex;
+        }
+
+        .eq {
+            align-items: flex-end;
+            gap: 3px;
+            height: 16px;
+        }
+
+        .eq b {
+            width: 3px;
+            height: 4px;
+            border-radius: 2px;
+            background: #fff;
+            animation: eq .9s ease-in-out infinite;
+        }
+
+        .eq b:nth-child(2) {
+            animation-delay: .25s;
+        }
+
+        .eq b:nth-child(3) {
+            animation-delay: .5s;
+        }
+
+        @keyframes eq {
+
+            0%,
+            100% {
+                height: 4px;
+            }
+
+            50% {
+                height: 16px;
+            }
+        }
 
         /* Any number of tags: they stay on one row (so every card keeps the same height) and scroll sideways */
         .tags {
@@ -424,30 +715,90 @@
             -webkit-overflow-scrolling: touch;
         }
 
-        .tags::-webkit-scrollbar { display: none; }
+        .tags::-webkit-scrollbar {
+            display: none;
+        }
 
         /* soft fade on the side(s) where more tags are hidden */
-        .tags.fade-r { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); }
-        .tags.fade-l { -webkit-mask-image: linear-gradient(90deg, transparent, #000 28px); mask-image: linear-gradient(90deg, transparent, #000 28px); }
-        .tags.fade-l.fade-r { -webkit-mask-image: linear-gradient(90deg, transparent, #000 28px, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(90deg, transparent, #000 28px, #000 calc(100% - 28px), transparent); }
+        .tags.fade-r {
+            -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
+            mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
+        }
 
-        .tag { flex: 0 0 auto; display: inline-block; padding: 5px 12px; border-radius: 20px; color: #fff; font-size: 12px; white-space: nowrap; }
+        .tags.fade-l {
+            -webkit-mask-image: linear-gradient(90deg, transparent, #000 28px);
+            mask-image: linear-gradient(90deg, transparent, #000 28px);
+        }
 
-        .content { padding: 0 15px; }
-        h2 { margin: 5px 0 6px; font-size: 23px; line-height: 1.25; }
+        .tags.fade-l.fade-r {
+            -webkit-mask-image: linear-gradient(90deg, transparent, #000 28px, #000 calc(100% - 28px), transparent);
+            mask-image: linear-gradient(90deg, transparent, #000 28px, #000 calc(100% - 28px), transparent);
+        }
+
+        .tag {
+            flex: 0 0 auto;
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            color: #fff;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        .content {
+            padding: 0 15px;
+        }
+
+        h2 {
+            margin: 5px 0 6px;
+            font-size: 23px;
+            line-height: 1.25;
+        }
 
         /* Titles and artists stay on one line; names that do not fit loop right to left (see measureMarquees) */
-        .marquee { display: block; overflow: hidden; white-space: nowrap; }
-        .marquee-track { display: inline-block; will-change: transform; }
-        .mq { display: inline-block; }
-        .marquee.scrolls .mq { padding-right: var(--gap, 40px); }   /* space between the end of a name and its repeat */
-        .marquee.ellipsis .marquee-track { display: block; overflow: hidden; text-overflow: ellipsis; }
-        .artist { margin: 0; font-size: 14px; line-height: 1.3; color: #d0d0d0; }
+        .marquee {
+            display: block;
+            overflow: hidden;
+            white-space: nowrap;
+        }
 
-        .empty { display: none; padding: 60px 0; text-align: center; color: var(--text-dim); }
+        .marquee-track {
+            display: inline-block;
+            will-change: transform;
+        }
+
+        .mq {
+            display: inline-block;
+        }
+
+        .marquee.scrolls .mq {
+            padding-right: var(--gap, 40px);
+        }
+
+        /* space between the end of a name and its repeat */
+        .marquee.ellipsis .marquee-track {
+            display: block;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .artist {
+            margin: 0;
+            font-size: 14px;
+            line-height: 1.3;
+            color: #d0d0d0;
+        }
+
+        .empty {
+            display: none;
+            padding: 60px 0;
+            text-align: center;
+            color: var(--text-dim);
+        }
 
         /* ===== 4. Sliders (used by the mini player) ===== */
-        .progress, .vol-slider {
+        .progress,
+        .vol-slider {
             -webkit-appearance: none;
             appearance: none;
             border-radius: 999px;
@@ -455,27 +806,58 @@
             cursor: pointer;
         }
 
-        .progress { height: 8px; width: 100%; }
-        .vol-slider { height: 6px; width: 100%; }
+        .progress {
+            height: 8px;
+            width: 100%;
+        }
 
-        .progress::-webkit-slider-thumb, .vol-slider::-webkit-slider-thumb {
+        .vol-slider {
+            height: 6px;
+            width: 100%;
+        }
+
+        .progress::-webkit-slider-thumb,
+        .vol-slider::-webkit-slider-thumb {
             -webkit-appearance: none;
             border-radius: 50%;
             background: #fff;
             box-shadow: 0 1px 3px rgba(0, 0, 0, .4);
         }
 
-        .progress::-webkit-slider-thumb { width: 16px; height: 16px; margin-top: -4px; }
-        .vol-slider::-webkit-slider-thumb { width: 12px; height: 12px; margin-top: -3px; }
-        .progress::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: #fff; border: none; }
-        .vol-slider::-moz-range-thumb { width: 12px; height: 12px; border-radius: 50%; background: #fff; border: none; }
+        .progress::-webkit-slider-thumb {
+            width: 16px;
+            height: 16px;
+            margin-top: -4px;
+        }
+
+        .vol-slider::-webkit-slider-thumb {
+            width: 12px;
+            height: 12px;
+            margin-top: -3px;
+        }
+
+        .progress::-moz-range-thumb {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #fff;
+            border: none;
+        }
+
+        .vol-slider::-moz-range-thumb {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #fff;
+            border: none;
+        }
 
         /* ===== Floating mini player (colours come from the album art) ===== */
         .mini {
             position: fixed;
             left: 0;
             right: 0;
-            bottom: calc(12px + env(safe-area-inset-bottom));
+            bottom: calc(var(--mini-gap) + env(safe-area-inset-bottom));
             margin: 0 auto;
             width: min(440px, calc(100% - 24px));
             z-index: 90;
@@ -486,10 +868,13 @@
             column-gap: 10px;
             row-gap: 5px;
             padding: 8px 16px 10px;
-            border-radius: 40px;   /* same rounding as the card players */
+            border-radius: 40px;
+            /* same rounding as the card players */
             border: 1px solid rgba(255, 255, 255, .12);
-            background-color: rgba(0, 0, 0, .35);   /* the album art tint is layered on top by JS */
-            -webkit-backdrop-filter: blur(10px);    /* frosted glass, same as the header */
+            background-color: rgba(0, 0, 0, .35);
+            /* the album art tint is layered on top by JS */
+            -webkit-backdrop-filter: blur(10px);
+            /* frosted glass, same as the header */
             backdrop-filter: blur(10px);
             box-shadow: 0 10px 30px rgba(0, 0, 0, .45);
             color: #fff;
@@ -500,8 +885,15 @@
         }
 
         /* swiping the mini player: left / right = previous / next song, down = dismiss (drag with the mouse, swipe on touch screens) */
-        .mini { touch-action: none; -webkit-user-select: none; user-select: none; }
-        .mini.swiping { transition: none !important; }
+        .mini {
+            touch-action: none;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        .mini.swiping {
+            transition: none !important;
+        }
 
         /* pops up with a little overshoot, like the cards */
         .mini.show {
@@ -512,16 +904,52 @@
         }
 
         @media (hover: hover) {
-            .mini.show:hover { transform: translateY(-4px); box-shadow: 0 16px 40px rgba(0, 0, 0, .55); }
+            .mini.show:hover {
+                transform: translateY(-4px);
+                box-shadow: 0 16px 40px rgba(0, 0, 0, .55);
+            }
         }
 
-        .mini-art { grid-area: art; width: 40px; height: 40px; border-radius: 10px; object-fit: cover; background: #1c1c1c; cursor: pointer; }
-        .mini-info { grid-area: info; min-width: 0; cursor: pointer; }
-        .mini-title, .mini-artist { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .mini-title { font-size: 13px; font-weight: 700; }
-        .mini-artist { margin-top: 2px; font-size: 11px; color: rgba(255, 255, 255, .8); }
+        .mini-art {
+            grid-area: art;
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            object-fit: cover;
+            background: #1c1c1c;
+            cursor: pointer;
+        }
 
-        .mini-controls { grid-area: controls; display: flex; align-items: center; gap: 2px; }
+        .mini-info {
+            grid-area: info;
+            min-width: 0;
+            cursor: pointer;
+        }
+
+        .mini-title,
+        .mini-artist {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .mini-title {
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .mini-artist {
+            margin-top: 2px;
+            font-size: 11px;
+            color: rgba(255, 255, 255, .8);
+        }
+
+        .mini-controls {
+            grid-area: controls;
+            display: flex;
+            align-items: center;
+            gap: 2px;
+        }
 
         .mini-controls button {
             width: 34px;
@@ -536,34 +964,106 @@
             cursor: pointer;
         }
 
-        .mini-controls button:hover { background: rgba(255, 255, 255, .15); }
-        .mini-controls .mini-play { background: #fff; color: #000; margin: 0 2px; }
-        .mini-controls .mini-play:hover { background: rgba(255, 255, 255, .85); }
+        .mini-controls button:hover {
+            background: rgba(255, 255, 255, .15);
+        }
 
-        .mini .i-pause { display: none; }
-        .mini.playing .i-play { display: none; }
-        .mini.playing .i-pause { display: block; }
+        .mini-controls .mini-play {
+            background: #fff;
+            color: #000;
+            margin: 0 2px;
+        }
 
-        .mini-seek { grid-area: prog; display: flex; align-items: center; gap: 8px; }
-        .mini-time { min-width: 32px; font-size: 11px; font-variant-numeric: tabular-nums; color: rgba(255, 255, 255, .85); }
-        .mini-time:last-child { text-align: right; }
-        .mini-progress { flex: 1; min-width: 0; height: 3px; }
+        .mini-controls .mini-play:hover {
+            background: rgba(255, 255, 255, .85);
+        }
+
+        .mini .i-pause {
+            display: none;
+        }
+
+        .mini.playing .i-play {
+            display: none;
+        }
+
+        .mini.playing .i-pause {
+            display: block;
+        }
+
+        .mini-seek {
+            grid-area: prog;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .mini-time {
+            min-width: 32px;
+            font-size: 11px;
+            font-variant-numeric: tabular-nums;
+            color: rgba(255, 255, 255, .85);
+        }
+
+        .mini-time:last-child {
+            text-align: right;
+        }
+
+        .mini-progress {
+            flex: 1;
+            min-width: 0;
+            height: 3px;
+        }
 
         /* Repeat button: dimmed = off, lit = repeat all, lit with a "1" = repeat one */
-        .mini-repeat[data-mode="off"] { opacity: .6; }
-        .mini-repeat[data-mode="all"], .mini-repeat[data-mode="one"] { background: rgba(255, 255, 255, .2); }
-        .rep-one { position: absolute; inset: 0; display: none; place-items: center; font-size: 9px; font-weight: 700; line-height: 1; pointer-events: none; }
-        .mini-repeat[data-mode="one"] .rep-one { display: grid; }
+        .mini-repeat[data-mode="off"] {
+            opacity: .6;
+        }
+
+        .mini-repeat[data-mode="all"],
+        .mini-repeat[data-mode="one"] {
+            background: rgba(255, 255, 255, .2);
+        }
+
+        .rep-one {
+            position: absolute;
+            inset: 0;
+            display: none;
+            place-items: center;
+            font-size: 9px;
+            font-weight: 700;
+            line-height: 1;
+            pointer-events: none;
+        }
+
+        .mini-repeat[data-mode="one"] .rep-one {
+            display: grid;
+        }
 
         /* Shuffle button: dimmed = off, lit = on */
-        .mini-shuffle[aria-pressed="false"] { opacity: .6; }
-        .mini-shuffle[aria-pressed="true"] { background: rgba(255, 255, 255, .2); }
+        .mini-shuffle[aria-pressed="false"] {
+            opacity: .6;
+        }
+
+        .mini-shuffle[aria-pressed="true"] {
+            background: rgba(255, 255, 255, .2);
+        }
 
         /* Volume button and its pop-up slider */
-        .mini-vol-wrap { position: relative; }
-        .mini .i-vol-off { display: none; }
-        .mini-vol.muted .i-vol-on { display: none; }
-        .mini-vol.muted .i-vol-off { display: block; }
+        .mini-vol-wrap {
+            position: relative;
+        }
+
+        .mini .i-vol-off {
+            display: none;
+        }
+
+        .mini-vol.muted .i-vol-on {
+            display: none;
+        }
+
+        .mini-vol.muted .i-vol-off {
+            display: block;
+        }
 
         .vol-pop {
             position: absolute;
@@ -576,7 +1076,8 @@
             padding: 12px 18px;
             border-radius: 999px;
             border: 1px solid rgba(255, 255, 255, .12);
-            background-color: rgba(0, 0, 0, .55);   /* the album art tint is layered on top by JS */
+            background-color: rgba(0, 0, 0, .55);
+            /* the album art tint is layered on top by JS */
             -webkit-backdrop-filter: blur(10px);
             backdrop-filter: blur(10px);
             box-shadow: 0 8px 24px rgba(0, 0, 0, .4);
@@ -594,17 +1095,53 @@
             transition: transform .4s cubic-bezier(.34, 1.56, .64, 1), opacity .2s ease;
         }
 
-        .vol-pop .vol-slider { flex: 1; min-width: 0; height: 8px; }
-        .vol-pop .vol-slider::-webkit-slider-thumb { width: 16px; height: 16px; margin-top: -4px; }
-        .vol-pop .vol-slider::-moz-range-thumb { width: 16px; height: 16px; }
-        .vol-pct { min-width: 34px; text-align: right; font-size: 11px; color: rgba(255, 255, 255, .85); }
-        .mini-progress::-webkit-slider-thumb { width: 10px; height: 10px; margin-top: -3.5px; }
-        .mini-progress::-moz-range-thumb { width: 10px; height: 10px; }
+        .vol-pop .vol-slider {
+            flex: 1;
+            min-width: 0;
+            height: 8px;
+        }
 
-        @media (max-width: 400px) { .mini-prev, .mini-next { display: none !important; } }
+        .vol-pop .vol-slider::-webkit-slider-thumb {
+            width: 16px;
+            height: 16px;
+            margin-top: -4px;
+        }
+
+        .vol-pop .vol-slider::-moz-range-thumb {
+            width: 16px;
+            height: 16px;
+        }
+
+        .vol-pct {
+            min-width: 34px;
+            text-align: right;
+            font-size: 11px;
+            color: rgba(255, 255, 255, .85);
+        }
+
+        .mini-progress::-webkit-slider-thumb {
+            width: 10px;
+            height: 10px;
+            margin-top: -3.5px;
+        }
+
+        .mini-progress::-moz-range-thumb {
+            width: 10px;
+            height: 10px;
+        }
+
+        @media (max-width: 400px) {
+
+            .mini-prev,
+            .mini-next {
+                display: none !important;
+            }
+        }
 
         /* ===== Queue panel (opens from the mini player) ===== */
-        .mini { cursor: pointer; }
+        .mini {
+            cursor: pointer;
+        }
 
         .queue {
             position: fixed;
@@ -619,7 +1156,8 @@
             flex-direction: column;
             border-radius: 24px;
             border: 1px solid rgba(255, 255, 255, .12);
-            background-color: rgba(0, 0, 0, .55);   /* the album art tint is layered on top by JS */
+            background-color: rgba(0, 0, 0, .55);
+            /* the album art tint is layered on top by JS */
             -webkit-backdrop-filter: blur(10px);
             backdrop-filter: blur(10px);
             box-shadow: 0 10px 30px rgba(0, 0, 0, .45);
@@ -635,17 +1173,54 @@
             transform: none;
             opacity: 1;
             visibility: visible;
-            transition: transform .32s cubic-bezier(.22, 1, .36, 1), opacity .2s ease;   /* smooth, no bounce */
+            transition: transform .32s cubic-bezier(.22, 1, .36, 1), opacity .2s ease;
+            /* smooth, no bounce */
         }
 
         /* the grab bar and header can be dragged / swiped down to dismiss the queue */
-        .q-grab { width: 36px; height: 4px; margin: 8px auto -6px; border-radius: 999px; background: rgba(255, 255, 255, .35); touch-action: none; }
-        .q-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 14px 8px 18px; touch-action: none; }
-        .queue.sheet-release { transition: transform .22s ease-out, opacity .2s ease-out, visibility 0s .22s !important; }   /* settles smoothly after a drag */
-        .queue.sheet-drag { transition: none !important; will-change: transform, opacity; }                                 /* follows the finger exactly */
-        .q-heading strong { font-size: 15px; }
-        #qCount { margin-left: 8px; font-size: 12px; color: rgba(255, 255, 255, .7); }
-        .q-actions { display: flex; align-items: center; gap: 6px; }
+        .q-grab {
+            width: 36px;
+            height: 4px;
+            margin: 8px auto -6px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, .35);
+            touch-action: none;
+        }
+
+        .q-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 14px 8px 18px;
+            touch-action: none;
+        }
+
+        .queue.sheet-release {
+            transition: transform .22s ease-out, opacity .2s ease-out, visibility 0s .22s !important;
+        }
+
+        /* settles smoothly after a drag */
+        .queue.sheet-drag {
+            transition: none !important;
+            will-change: transform, opacity;
+        }
+
+        /* follows the finger exactly */
+        .q-heading strong {
+            font-size: 15px;
+        }
+
+        #qCount {
+            margin-left: 8px;
+            font-size: 12px;
+            color: rgba(255, 255, 255, .7);
+        }
+
+        .q-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
 
         .q-text {
             padding: 6px 12px;
@@ -658,14 +1233,50 @@
         }
 
         /* Autoplay switch */
-        .q-auto { display: inline-flex; align-items: center; gap: 8px; }
-        .q-switch { position: relative; width: 26px; height: 16px; border-radius: 999px; background: rgba(255, 255, 255, .3); transition: background .2s ease; }
-        .q-switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: #fff; transition: transform .2s ease, background .2s ease; }
-        .q-auto[aria-checked="true"] .q-switch { background: #fff; }
-        .q-auto[aria-checked="true"] .q-switch::after { transform: translateX(10px); background: #000; }
-        @media (max-width: 400px) { #qCount { display: none; } }
+        .q-auto {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
 
-        .q-icon, .q-act {
+        .q-switch {
+            position: relative;
+            width: 26px;
+            height: 16px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, .3);
+            transition: background .2s ease;
+        }
+
+        .q-switch::after {
+            content: "";
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #fff;
+            transition: transform .2s ease, background .2s ease;
+        }
+
+        .q-auto[aria-checked="true"] .q-switch {
+            background: #fff;
+        }
+
+        .q-auto[aria-checked="true"] .q-switch::after {
+            transform: translateX(10px);
+            background: #000;
+        }
+
+        @media (max-width: 400px) {
+            #qCount {
+                display: none;
+            }
+        }
+
+        .q-icon,
+        .q-act {
             width: 30px;
             height: 30px;
             border: none;
@@ -677,10 +1288,27 @@
             cursor: pointer;
         }
 
-        .q-icon:hover, .q-act:hover { background: rgba(255, 255, 255, .15); }
+        .q-icon:hover,
+        .q-act:hover {
+            background: rgba(255, 255, 255, .15);
+        }
 
-        .q-body { overflow-y: auto; overscroll-behavior: contain; padding: 0 8px 12px; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, .3) transparent; }
-        .q-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+        .q-body {
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            padding: 0 8px 12px;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(255, 255, 255, .3) transparent;
+        }
+
+        .q-list {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
 
         .q-item {
             position: relative;
@@ -694,10 +1322,24 @@
             transition: background .2s ease;
         }
 
-        .q-item.out { grid-template-columns: auto 1fr auto; }
-        .q-item.current { background: rgba(255, 255, 255, .14); }
-        .q-item.played { opacity: .5; }   /* songs that already played, like the history above "Up next" in YouTube Music */
-        @media (hover: hover) { .q-item:not(.current):hover { background: rgba(255, 255, 255, .08); } }
+        .q-item.out {
+            grid-template-columns: auto 1fr auto;
+        }
+
+        .q-item.current {
+            background: rgba(255, 255, 255, .14);
+        }
+
+        .q-item.played {
+            opacity: .5;
+        }
+
+        /* songs that already played, like the history above "Up next" in YouTube Music */
+        @media (hover: hover) {
+            .q-item:not(.current):hover {
+                background: rgba(255, 255, 255, .08);
+            }
+        }
 
         .q-handle {
             width: 26px;
@@ -709,31 +1351,98 @@
             background: transparent;
             color: rgba(255, 255, 255, .6);
             cursor: grab;
-            touch-action: none;   /* lets touch screens drag the row instead of scrolling */
+            touch-action: none;
+            /* lets touch screens drag the row instead of scrolling */
         }
 
-        .q-handle:hover { color: #fff; }
-        .q-handle:active { cursor: grabbing; }
+        .q-handle:hover {
+            color: #fff;
+        }
 
-        .q-art { width: 40px; height: 40px; border-radius: 10px; object-fit: cover; background: #1c1c1c; }
-        .q-info { min-width: 0; }
-        .q-title, .q-artist { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .q-title { font-size: 13px; font-weight: 700; }
-        .q-artist { margin-top: 2px; font-size: 11px; color: rgba(255, 255, 255, .75); }
+        .q-handle:active {
+            cursor: grabbing;
+        }
 
-        .q-eq { display: none; }
-        .q-item.playing .q-eq { display: flex; }
-        .q-item.current .q-act { visibility: hidden; }   /* the song that is playing cannot be removed */
+        .q-art {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            object-fit: cover;
+            background: #1c1c1c;
+        }
+
+        .q-info {
+            min-width: 0;
+        }
+
+        .q-title,
+        .q-artist {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .q-title {
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .q-artist {
+            margin-top: 2px;
+            font-size: 11px;
+            color: rgba(255, 255, 255, .75);
+        }
+
+        .q-eq {
+            display: none;
+        }
+
+        .q-item.playing .q-eq {
+            display: flex;
+        }
+
+        .q-item.current .q-act {
+            visibility: hidden;
+        }
+
+        /* the song that is playing cannot be removed */
 
         /* while a row is being dragged */
-        .q-list.sorting .q-item:not(.dragging) { transition: transform .16s ease-out; will-change: transform; }
-        .q-item.dragging { z-index: 3; background: rgba(255, 255, 255, .2); box-shadow: 0 8px 20px rgba(0, 0, 0, .4); transition: none; will-change: transform; touch-action: none; }
+        .q-list.sorting .q-item:not(.dragging) {
+            transition: transform .16s ease-out;
+            will-change: transform;
+        }
 
-        .q-subhead { display: flex; align-items: center; justify-content: space-between; padding: 14px 8px 6px; font-size: 12px; color: rgba(255, 255, 255, .7); }
-        .q-empty { margin: 0; padding: 18px; text-align: center; font-size: 13px; color: rgba(255, 255, 255, .7); }
+        .q-item.dragging {
+            z-index: 3;
+            background: rgba(255, 255, 255, .2);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, .4);
+            transition: none;
+            will-change: transform;
+            touch-action: none;
+        }
+
+        .q-subhead {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 8px 6px;
+            font-size: 12px;
+            color: rgba(255, 255, 255, .7);
+        }
+
+        .q-empty {
+            margin: 0;
+            padding: 18px;
+            text-align: center;
+            font-size: 13px;
+            color: rgba(255, 255, 255, .7);
+        }
 
         /* ===== Glass look shared by menus, pages and dialogs (follows the song colours, or the logo colours) ===== */
-        [hidden] { display: none !important; }
+        [hidden] {
+            display: none !important;
+        }
 
         .glass {
             background-color: rgba(0, 0, 0, .4);
@@ -745,12 +1454,38 @@
             color: #fff;
         }
 
-        .pill { padding: 9px 16px; border: none; border-radius: 999px; background: rgba(255, 255, 255, .14); color: #fff; font-size: 13px; white-space: nowrap; cursor: pointer; }
-        .pill:hover { background: rgba(255, 255, 255, .22); }
-        .pill.primary { background: #fff; color: #000; }
-        .pill.primary:hover { background: rgba(255, 255, 255, .88); }
-        .pill.danger { background: #d9534f; }
-        .pill:disabled { opacity: .4; cursor: default; }
+        .pill {
+            padding: 9px 16px;
+            border: none;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, .14);
+            color: #fff;
+            font-size: 13px;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+
+        .pill:hover {
+            background: rgba(255, 255, 255, .22);
+        }
+
+        .pill.primary {
+            background: #fff;
+            color: #000;
+        }
+
+        .pill.primary:hover {
+            background: rgba(255, 255, 255, .88);
+        }
+
+        .pill.danger {
+            background: #d9534f;
+        }
+
+        .pill:disabled {
+            opacity: .4;
+            cursor: default;
+        }
 
         /* Pop-up menu (song options, header menu, sort) */
         .pop-menu {
@@ -766,70 +1501,374 @@
             transition: transform .25s cubic-bezier(.34, 1.56, .64, 1), opacity .15s ease, visibility 0s .25s;
         }
 
-        .pop-menu.open { transform: none; opacity: 1; visibility: visible; transition: transform .25s cubic-bezier(.34, 1.56, .64, 1), opacity .15s ease; }
-        .pm-item { display: flex; align-items: center; gap: 12px; width: 100%; padding: 11px 12px; border: none; border-radius: 10px; background: transparent; color: #fff; font-size: 14px; text-align: left; cursor: pointer; }
-        .pm-item svg { width: 18px; height: 18px; flex: 0 0 auto; }
-        .pm-item:hover { background: rgba(255, 255, 255, .12); }
-        .pm-item.on { background: rgba(255, 255, 255, .18); font-weight: 700; }
+        .pop-menu.open {
+            transform: none;
+            opacity: 1;
+            visibility: visible;
+            transition: transform .25s cubic-bezier(.34, 1.56, .64, 1), opacity .15s ease;
+        }
+
+        .pm-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            width: 100%;
+            padding: 11px 12px;
+            border: none;
+            border-radius: 10px;
+            background: transparent;
+            color: #fff;
+            font-size: 14px;
+            text-align: left;
+            cursor: pointer;
+        }
+
+        .pm-item svg {
+            width: 18px;
+            height: 18px;
+            flex: 0 0 auto;
+        }
+
+        .pm-item:hover {
+            background: rgba(255, 255, 255, .12);
+        }
+
+        .pm-item.on {
+            background: rgba(255, 255, 255, .18);
+            font-weight: 700;
+        }
 
         /* Pages: History and Playlists */
-        .page { max-width: 1100px; margin: 0 auto; padding: 16px max(30px, env(safe-area-inset-right)) calc(110px + env(safe-area-inset-bottom)) max(30px, env(safe-area-inset-left)); }
-        .page-head { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
-        .page-head h2 { flex: 1 1 auto; min-width: 0; margin: 0; font-family: "Open Sans", system-ui, Arial, sans-serif; font-size: 28px; overflow-wrap: anywhere; }
-        .pl-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
-        .page-empty { padding: 40px 0; text-align: center; font-size: 14px; color: rgba(255, 255, 255, .7); }
-        .page-empty-row { padding: 14px; text-align: center; font-size: 13px; color: rgba(255, 255, 255, .7); list-style: none; }
+        .page {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 16px max(30px, env(safe-area-inset-right)) calc(var(--mini-gap) + 110px + env(safe-area-inset-bottom)) max(30px, env(safe-area-inset-left));
+        }
 
-        .plist { list-style: none; margin: 0; padding: 8px; border-radius: 20px; display: flex; flex-direction: column; gap: 2px; }
-        .prow { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; padding: 8px 10px; border-radius: 14px; cursor: pointer; transition: background .2s ease; }
-        .prow.current { background: rgba(255, 255, 255, .14); }
-        @media (hover: hover) { .prow:not(.current):hover { background: rgba(255, 255, 255, .08); } }
-        .pr-art { width: 48px; height: 48px; border-radius: 12px; object-fit: cover; background: #1c1c1c; }
-        .pr-info { min-width: 0; }
-        .pr-title, .pr-sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .pr-title { font-size: 14px; font-weight: 700; }
-        .pr-sub { margin-top: 2px; font-size: 12px; color: rgba(255, 255, 255, .7); }
-        .pr-when { font-size: 12px; color: rgba(255, 255, 255, .6); white-space: nowrap; }
+        .page-head {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
 
-        .pl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 18px; }
-        .plcard { padding: 12px; border-radius: 20px; text-align: left; font: inherit; cursor: pointer; transition: transform .25s ease; }
-        @media (hover: hover) { .plcard:hover { transform: translateY(-5px); } }
+        .page-head h2 {
+            flex: 1 1 auto;
+            min-width: 0;
+            margin: 0;
+            font-family: "Open Sans", system-ui, Arial, sans-serif;
+            font-size: 28px;
+            overflow-wrap: anywhere;
+        }
+
+        .pl-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .page-empty {
+            padding: 40px 0;
+            text-align: center;
+            font-size: 14px;
+            color: rgba(255, 255, 255, .7);
+        }
+
+        .page-empty-row {
+            padding: 14px;
+            text-align: center;
+            font-size: 13px;
+            color: rgba(255, 255, 255, .7);
+            list-style: none;
+        }
+
+        .plist {
+            list-style: none;
+            margin: 0;
+            padding: 8px;
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .prow {
+            display: grid;
+            grid-template-columns: auto 1fr auto;
+            align-items: center;
+            gap: 12px;
+            padding: 8px 10px;
+            border-radius: 14px;
+            cursor: pointer;
+            transition: background .2s ease;
+        }
+
+        .prow.current {
+            background: rgba(255, 255, 255, .14);
+        }
+
+        @media (hover: hover) {
+            .prow:not(.current):hover {
+                background: rgba(255, 255, 255, .08);
+            }
+        }
+
+        .pr-art {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            object-fit: cover;
+            background: #1c1c1c;
+        }
+
+        .pr-info {
+            min-width: 0;
+        }
+
+        .pr-title,
+        .pr-sub {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .pr-title {
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .pr-sub {
+            margin-top: 2px;
+            font-size: 12px;
+            color: rgba(255, 255, 255, .7);
+        }
+
+        .pr-when {
+            font-size: 12px;
+            color: rgba(255, 255, 255, .6);
+            white-space: nowrap;
+        }
+
+        .pl-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+            gap: 18px;
+        }
+
+        .plcard {
+            padding: 12px;
+            border-radius: 20px;
+            text-align: left;
+            font: inherit;
+            cursor: pointer;
+            transition: transform .25s ease;
+        }
+
+        @media (hover: hover) {
+            .plcard:hover {
+                transform: translateY(-5px);
+            }
+        }
 
         /* Playlist thumbnail: 1 song = one cover, 2 = two tall halves, 3 = one tall + two stacked, 4 = a 2x2 collage */
-        .pl-cover { aspect-ratio: 1 / 1; border-radius: 14px; overflow: hidden; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; background: rgba(255, 255, 255, .08); }
-        .pl-cover img { display: block; width: 100%; height: 100%; min-height: 0; object-fit: cover; }
-        .pl-cover img:only-child { grid-column: 1 / -1; grid-row: 1 / -1; }
-        .pl-cover.n2 img { grid-row: 1 / -1; }
-        .pl-cover.n3 img:first-child { grid-row: 1 / -1; }
-        .pl-cover.empty { grid-template-columns: 1fr; grid-template-rows: 1fr; display: grid; place-items: center; color: rgba(255, 255, 255, .6); }
-        .pl-cover.empty svg { width: 40%; height: 40%; }
-        .pl-name { margin-top: 10px; font-size: 15px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .pl-count { margin-top: 2px; font-size: 12px; color: rgba(255, 255, 255, .7); }
-        .picker { margin-bottom: 14px; padding: 10px; border-radius: 20px; }
-        .picker .plist { padding: 0; }
-        .picker .field { margin: 0 0 10px; }
-        .picker-head { display: flex; align-items: center; justify-content: space-between; padding: 4px 6px 10px; font-weight: 700; }
+        .pl-cover {
+            aspect-ratio: 1 / 1;
+            border-radius: 14px;
+            overflow: hidden;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            grid-template-rows: 1fr 1fr;
+            background: rgba(255, 255, 255, .08);
+        }
+
+        .pl-cover img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            min-height: 0;
+            object-fit: cover;
+        }
+
+        .pl-cover img:only-child {
+            grid-column: 1 / -1;
+            grid-row: 1 / -1;
+        }
+
+        .pl-cover.n2 img {
+            grid-row: 1 / -1;
+        }
+
+        .pl-cover.n3 img:first-child {
+            grid-row: 1 / -1;
+        }
+
+        .pl-cover.empty {
+            grid-template-columns: 1fr;
+            grid-template-rows: 1fr;
+            display: grid;
+            place-items: center;
+            color: rgba(255, 255, 255, .6);
+        }
+
+        .pl-cover.empty svg {
+            width: 40%;
+            height: 40%;
+        }
+
+        .pl-name {
+            margin-top: 10px;
+            font-size: 15px;
+            font-weight: 700;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .pl-count {
+            margin-top: 2px;
+            font-size: 12px;
+            color: rgba(255, 255, 255, .7);
+        }
+
+        .picker {
+            margin-bottom: 14px;
+            padding: 10px;
+            border-radius: 20px;
+        }
+
+        .picker .plist {
+            padding: 0;
+        }
+
+        .picker .field {
+            margin: 0 0 10px;
+        }
+
+        .picker-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 4px 6px 10px;
+            font-weight: 700;
+        }
 
         /* Dialog and toast */
-        .modal { position: fixed; inset: 0; z-index: 150; display: grid; place-items: center; padding: 16px; background: rgba(0, 0, 0, .35); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
-        .modal-card { width: min(400px, 100%); max-height: 82vh; overflow-y: auto; padding: 20px; border-radius: 24px; animation: modalIn .3s cubic-bezier(.34, 1.56, .64, 1); }
-        @keyframes modalIn { from { transform: scale(.9); opacity: 0; } }
-        .modal-card h3 { margin: 0 0 12px; font-size: 18px; }
-        .modal-sub { margin: -4px 0 12px; font-size: 13px; color: rgba(255, 255, 255, .7); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .modal-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 16px; }
-        .field { width: 100%; height: 44px; padding: 0 14px; border: 1px solid transparent; border-radius: 10px; outline: none; background: rgba(255, 255, 255, .12); color: #fff; font-size: 16px; }
-        .field:focus { background: rgba(255, 255, 255, .18); border-color: rgba(255, 255, 255, .25); }
-        .pick-list { display: flex; flex-direction: column; gap: 4px; }
-        .pick-row { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 10px; padding: 11px 12px; border: none; border-radius: 12px; background: rgba(255, 255, 255, .08); color: #fff; font-size: 14px; text-align: left; cursor: pointer; }
-        .pick-row:hover { background: rgba(255, 255, 255, .14); }
-        .pick-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .pick-count { font-size: 12px; color: rgba(255, 255, 255, .65); }
-        .pick-state { min-width: 56px; text-align: right; font-size: 12px; font-weight: 700; }
+        .modal {
+            position: fixed;
+            inset: 0;
+            z-index: 150;
+            display: grid;
+            place-items: center;
+            padding: 16px;
+            background: rgba(0, 0, 0, .35);
+            -webkit-backdrop-filter: blur(6px);
+            backdrop-filter: blur(6px);
+        }
+
+        .modal-card {
+            width: min(400px, 100%);
+            max-height: 82vh;
+            overflow-y: auto;
+            padding: 20px;
+            border-radius: 24px;
+            animation: modalIn .3s cubic-bezier(.34, 1.56, .64, 1);
+        }
+
+        @keyframes modalIn {
+            from {
+                transform: scale(.9);
+                opacity: 0;
+            }
+        }
+
+        .modal-card h3 {
+            margin: 0 0 12px;
+            font-size: 18px;
+        }
+
+        .modal-sub {
+            margin: -4px 0 12px;
+            font-size: 13px;
+            color: rgba(255, 255, 255, .7);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .modal-actions {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+            gap: 8px;
+            margin-top: 16px;
+        }
+
+        .field {
+            width: 100%;
+            height: 44px;
+            padding: 0 14px;
+            border: 1px solid transparent;
+            border-radius: 10px;
+            outline: none;
+            background: rgba(255, 255, 255, .12);
+            color: #fff;
+            font-size: 16px;
+        }
+
+        .field:focus {
+            background: rgba(255, 255, 255, .18);
+            border-color: rgba(255, 255, 255, .25);
+        }
+
+        .pick-list {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .pick-row {
+            display: grid;
+            grid-template-columns: 1fr auto auto;
+            align-items: center;
+            gap: 10px;
+            padding: 11px 12px;
+            border: none;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, .08);
+            color: #fff;
+            font-size: 14px;
+            text-align: left;
+            cursor: pointer;
+        }
+
+        .pick-row:hover {
+            background: rgba(255, 255, 255, .14);
+        }
+
+        .pick-name {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .pick-count {
+            font-size: 12px;
+            color: rgba(255, 255, 255, .65);
+        }
+
+        .pick-state {
+            min-width: 56px;
+            text-align: right;
+            font-size: 12px;
+            font-weight: 700;
+        }
 
         .toast {
             position: fixed;
             left: 50%;
-            bottom: calc(112px + env(safe-area-inset-bottom));
+            bottom: calc(var(--mini-gap) + 100px + env(safe-area-inset-bottom));
             z-index: 160;
             max-width: calc(100% - 32px);
             padding: 10px 18px;
@@ -843,54 +1882,245 @@
             transition: transform .3s ease, opacity .2s ease, visibility 0s .3s;
         }
 
-        .toast.show { transform: translate(-50%, 0); opacity: 1; visibility: visible; transition: transform .3s ease, opacity .2s ease; }
+        .toast.show {
+            transform: translate(-50%, 0);
+            opacity: 1;
+            visibility: visible;
+            transition: transform .3s ease, opacity .2s ease;
+        }
 
         /* same glass base as the mini player, so pop-up messages match its palette */
-        .toast { background-color: rgba(0, 0, 0, .35); }
+        .toast {
+            background-color: rgba(0, 0, 0, .35);
+        }
 
         /* Sign-in dialog */
-        .google-btn { width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 11px 16px; background: #fff; color: #1f1f1f; font-size: 14px; font-weight: 700; }
-        .google-btn:hover { background: rgba(255, 255, 255, .88); }
-        .auth-or { display: flex; align-items: center; gap: 10px; margin: 14px 0; font-size: 12px; color: rgba(255, 255, 255, .6); }
-        .auth-or::before, .auth-or::after { content: ""; flex: 1; height: 1px; background: rgba(255, 255, 255, .18); }
-        .auth-msg { min-height: 18px; margin: 8px 0 0; font-size: 12px; color: #ff9a97; }
-        .auth-msg.ok { color: #9be7a8; }
-        .auth-links { display: flex; justify-content: space-between; gap: 10px; margin-top: 12px; }
-        .link-btn { padding: 0; border: none; background: none; color: rgba(255, 255, 255, .8); font-size: 12px; text-decoration: underline; cursor: pointer; }
-        .link-btn:disabled { opacity: .4; cursor: default; }
+        .google-btn {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 11px 16px;
+            background: #fff;
+            color: #1f1f1f;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .google-btn:hover {
+            background: rgba(255, 255, 255, .88);
+        }
+
+        .auth-or {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 14px 0;
+            font-size: 12px;
+            color: rgba(255, 255, 255, .6);
+        }
+
+        .auth-or::before,
+        .auth-or::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: rgba(255, 255, 255, .18);
+        }
+
+        .auth-msg {
+            min-height: 18px;
+            margin: 8px 0 0;
+            font-size: 12px;
+            color: #ff9a97;
+        }
+
+        .auth-msg.ok {
+            color: #9be7a8;
+        }
+
+        .auth-links {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .link-btn {
+            padding: 0;
+            border: none;
+            background: none;
+            color: rgba(255, 255, 255, .8);
+            font-size: 12px;
+            text-decoration: underline;
+            cursor: pointer;
+        }
+
+        .link-btn:disabled {
+            opacity: .4;
+            cursor: default;
+        }
 
         /* About dialog */
-        .about-title { margin: 0 0 8px; font-size: 15px; font-weight: 700; }
-        .about-links { display: flex; flex-direction: column; gap: 6px; }
-        .about-link { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 14px; border-radius: 12px; background: rgba(255, 255, 255, .08); color: #fff; font-size: 14px; text-decoration: none; }
-        .about-link:hover { background: rgba(255, 255, 255, .16); }
-        .about-link svg { width: 16px; height: 16px; flex: 0 0 auto; opacity: .7; }
+        .about-title {
+            margin: 0 0 8px;
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        .about-links {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .about-link {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 11px 14px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, .08);
+            color: #fff;
+            font-size: 14px;
+            text-decoration: none;
+        }
+
+        .about-link:hover {
+            background: rgba(255, 255, 255, .16);
+        }
+
+        .about-link svg {
+            width: 16px;
+            height: 16px;
+            flex: 0 0 auto;
+            opacity: .7;
+        }
 
         /* Mini pop-ups: small, in the corner, never covering the mini player */
-        .nudges { position: fixed; left: max(16px, env(safe-area-inset-left)); bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 80; display: flex; flex-direction: column; gap: 10px; width: min(280px, calc(100% - 32px)); pointer-events: none; }
-        .nudge { position: relative; padding: 12px 36px 12px 14px; border-radius: 16px; font-size: 12px; pointer-events: auto; transform: translateX(-16px); opacity: 0; transition: transform .3s ease, opacity .25s ease; }
-        .nudge.show { transform: none; opacity: 1; }
-        .nudge-title { margin-bottom: 3px; font-size: 13px; font-weight: 700; }
-        .nudge-text { margin-bottom: 10px; line-height: 1.35; color: rgba(255, 255, 255, .8); }
-        .nudge-go { padding: 7px 14px; font-size: 12px; }
-        .nudge-x { position: absolute; top: 6px; right: 6px; width: 26px; height: 26px; border: none; border-radius: 50%; background: transparent; color: #fff; font-size: 18px; line-height: 1; opacity: .8; cursor: pointer; }
-        .nudge-x:hover { background: rgba(255, 255, 255, .15); opacity: 1; }
-        @media (max-width: 1100px) { .nudges { bottom: calc(150px + env(safe-area-inset-bottom)); } }   /* narrower screens: sit above the mini player */
+        .nudges {
+            position: fixed;
+            left: max(16px, env(safe-area-inset-left));
+            bottom: calc(16px + env(safe-area-inset-bottom));
+            z-index: 80;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            width: min(280px, calc(100% - 32px));
+            pointer-events: none;
+        }
+
+        .nudge {
+            position: relative;
+            padding: 12px 36px 12px 14px;
+            border-radius: 16px;
+            font-size: 12px;
+            pointer-events: auto;
+            transform: translateX(-16px);
+            opacity: 0;
+            transition: transform .3s ease, opacity .25s ease;
+        }
+
+        .nudge.show {
+            transform: none;
+            opacity: 1;
+        }
+
+        .nudge-title {
+            margin-bottom: 3px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .nudge-text {
+            margin-bottom: 10px;
+            line-height: 1.35;
+            color: rgba(255, 255, 255, .8);
+        }
+
+        .nudge-go {
+            padding: 7px 14px;
+            font-size: 12px;
+        }
+
+        .nudge-x {
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            width: 26px;
+            height: 26px;
+            border: none;
+            border-radius: 50%;
+            background: transparent;
+            color: #fff;
+            font-size: 18px;
+            line-height: 1;
+            opacity: .8;
+            cursor: pointer;
+        }
+
+        .nudge-x:hover {
+            background: rgba(255, 255, 255, .15);
+            opacity: 1;
+        }
+
+        @media (max-width: 1100px) {
+            .nudges {
+                bottom: calc(var(--mini-gap) + 150px + env(safe-area-inset-bottom));
+            }
+        }
+
+        /* narrower screens: sit above the mini player */
 
         /* Floating labels for shuffle / repeat / autoplay: frosted glass in the current song's colours */
-        .tip { position: fixed; left: 0; top: 0; z-index: 175; padding: 7px 14px; border-radius: 999px; font-size: 12px; white-space: nowrap; pointer-events: none; opacity: 0; visibility: hidden; transform: translateY(6px) scale(.96); transition: opacity .15s ease, transform .2s ease, visibility 0s .2s; }
-        .tip.show { opacity: 1; visibility: visible; transform: none; transition: opacity .15s ease, transform .2s ease; }
+        .tip {
+            position: fixed;
+            left: 0;
+            top: 0;
+            z-index: 175;
+            padding: 7px 14px;
+            border-radius: 999px;
+            font-size: 12px;
+            white-space: nowrap;
+            pointer-events: none;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(6px) scale(.96);
+            transition: opacity .15s ease, transform .2s ease, visibility 0s .2s;
+        }
+
+        .tip.show {
+            opacity: 1;
+            visibility: visible;
+            transform: none;
+            transition: opacity .15s ease, transform .2s ease;
+        }
 
         @media (max-width: 740px) {
-            .page { padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }
-            .page-head h2 { font-size: 24px; }
-            .pl-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+            .page {
+                padding-left: max(16px, env(safe-area-inset-left));
+                padding-right: max(16px, env(safe-area-inset-right));
+            }
+
+            .page-head h2 {
+                font-size: 24px;
+            }
+
+            .pl-grid {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+                gap: 12px;
+            }
         }
 
         /* ===== Cursor glow: buttons, tags and headings ===== */
-        .glow { position: relative; }
+        .glow {
+            position: relative;
+        }
 
-        .glow::before, .glow::after {
+        .glow::before,
+        .glow::after {
             content: "";
             position: absolute;
             inset: 0;
@@ -900,10 +2130,22 @@
             transition: opacity .25s ease;
         }
 
-        .glow::before { box-shadow: 0 0 8px rgba(255, 255, 255, .2); }   /* outer glow */
-        .glow::after { background: radial-gradient(90px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, .2), transparent 70%); }   /* light that follows the cursor */
+        .glow::before {
+            box-shadow: 0 0 8px rgba(255, 255, 255, .2);
+        }
 
-        .glow-text { position: relative; isolation: isolate; transition: text-shadow .3s ease; }
+        /* outer glow */
+        .glow::after {
+            background: radial-gradient(90px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, .2), transparent 70%);
+        }
+
+        /* light that follows the cursor */
+
+        .glow-text {
+            position: relative;
+            isolation: isolate;
+            transition: text-shadow .3s ease;
+        }
 
         .glow-text::before {
             content: "";
@@ -917,14 +2159,36 @@
         }
 
         @media (hover: hover) {
-            .glow:hover::before, .glow:hover::after, .glow-text:hover::before { opacity: 1; }
-            .glow-text:hover { text-shadow: 0 0 10px rgba(255, 255, 255, .3); }
+
+            .glow:hover::before,
+            .glow:hover::after,
+            .glow-text:hover::before {
+                opacity: 1;
+            }
+
+            .glow-text:hover {
+                text-shadow: 0 0 10px rgba(255, 255, 255, .3);
+            }
         }
 
         /* ===== 5. Responsive layout: large screens, tablets, phones ===== */
-        @media (max-width: 1080px) { .cards-wrapper { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-        @media (max-width: 760px) { .cards-wrapper { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-        @media (max-width: 330px) { .cards-wrapper { grid-template-columns: 1fr; } }
+        @media (max-width: 1080px) {
+            .cards-wrapper {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 760px) {
+            .cards-wrapper {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 330px) {
+            .cards-wrapper {
+                grid-template-columns: 1fr;
+            }
+        }
 
         @media (max-width: 740px) {
             .topbar {
@@ -936,24 +2200,108 @@
                 padding-left: max(16px, env(safe-area-inset-left));
                 padding-right: max(16px, env(safe-area-inset-right));
             }
+
             /* on phones the search icon sits in the brand row and the chips go underneath */
             .topbar.compact {
                 grid-template-columns: 1fr auto auto auto;
                 grid-template-areas: "brand searchbtn account menu" "chips chips chips chips";
                 row-gap: 6px;
             }
-            .brand-logo { width: 46px; height: 46px; }
-            .brand-main { font-size: 28px; }
-            main { padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }
+
+            .brand-logo {
+                width: 46px;
+                height: 46px;
+            }
+
+            .brand-main {
+                font-size: 28px;
+            }
+
+            main {
+                padding-left: max(16px, env(safe-area-inset-left));
+                padding-right: max(16px, env(safe-area-inset-right));
+            }
         }
 
         @media (max-width: 480px) {
-            .brand-main { font-size: 24px; }
+            .brand-main {
+                font-size: 24px;
+            }
+        }
+
+        /* ===== Click bounce: clickable things squish and spring back (uses the separate `scale` property, so hover lifts keep working) ===== */
+        @keyframes clickBounce {
+            0% {
+                scale: 1;
+            }
+
+            30% {
+                scale: .9;
+            }
+
+            65% {
+                scale: 1.07;
+            }
+
+            100% {
+                scale: 1;
+            }
+        }
+
+        @keyframes clickBounceSoft {
+            0% {
+                scale: 1;
+            }
+
+            30% {
+                scale: .97;
+            }
+
+            65% {
+                scale: 1.015;
+            }
+
+            100% {
+                scale: 1;
+            }
+        }
+
+        .bounce {
+            animation: clickBounce .38s cubic-bezier(.34, 1.56, .64, 1);
+        }
+
+        .bounce-soft {
+            animation: clickBounceSoft .38s cubic-bezier(.34, 1.56, .64, 1);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+
+            .bounce,
+            .bounce-soft {
+                animation: none;
+            }
         }
 
         /* ===== 6. Accessibility ===== */
-        :focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-        @media (prefers-reduced-motion: reduce) { * { transition: none !important; } .eq b, .art-badge.pop { animation: none; } .eq b { height: 10px; } }
+        :focus-visible {
+            outline: 2px solid #fff;
+            outline-offset: 2px;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                transition: none !important;
+            }
+
+            .eq b,
+            .art-badge.pop {
+                animation: none;
+            }
+
+            .eq b {
+                height: 10px;
+            }
+        }
     </style>
 </head>
 
@@ -990,11 +2338,17 @@
         </button>
 
         <button class="nav-toggle glow" id="navToggle" aria-label="Menu" aria-haspopup="menu" aria-expanded="false">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                stroke-linecap="round" aria-hidden="true">
+                <path d="M4 7h16M4 12h16M4 17h16" />
+            </svg>
         </button>
 
         <button class="account-toggle glow" id="accountToggle" aria-label="Sign in">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zm0 2.25c-3.01 0-9 1.51-9 4.5V21h18v-2.25c0-2.99-5.99-4.5-9-4.5z"/></svg>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path
+                    d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zm0 2.25c-3.01 0-9 1.51-9 4.5V21h18v-2.25c0-2.99-5.99-4.5-9-4.5z" />
+            </svg>
         </button>
 
         <div class="chips" id="chips" role="tablist" aria-label="Categories"></div>
@@ -1021,7 +2375,8 @@
             <div class="page-head">
                 <h2>Playlists</h2>
                 <button class="pill primary glow" id="plCreate">+ Create playlist</button>
-                <button class="pill glow" id="plSortBtn" aria-haspopup="menu">Sort: <span id="plSortLabel">Recent</span></button>
+                <button class="pill glow" id="plSortBtn" aria-haspopup="menu">Sort: <span
+                        id="plSortLabel">Recent</span></button>
             </div>
             <div class="pl-grid" id="plGrid"></div>
             <p class="page-empty" id="plEmpty">No playlists yet. Create one to start collecting songs.</p>
@@ -1035,13 +2390,16 @@
                 <button class="pill primary glow" id="plPlay">Play</button>
                 <button class="pill glow" id="plShuffle">Shuffle</button>
                 <button class="pill glow" id="plAddSongs">Add songs</button>
-                <button class="pill glow" id="plDetSort" aria-haspopup="menu">Sort: <span id="plDetSortLabel">Added</span></button>
+                <button class="pill glow" id="plDetSort" aria-haspopup="menu">Sort: <span
+                        id="plDetSortLabel">Added</span></button>
                 <button class="pill glow" id="plRename">Rename</button>
                 <button class="pill glow" id="plDelete">Delete</button>
             </div>
             <div class="picker glass" id="plPicker" hidden>
-                <div class="picker-head"><span>Add songs</span><button class="pill glow" id="plPickClose">Done</button></div>
-                <input class="field" id="plPickSearch" type="search" placeholder="Search songs to add" autocomplete="off" aria-label="Search songs to add">
+                <div class="picker-head"><span>Add songs</span><button class="pill glow" id="plPickClose">Done</button>
+                </div>
+                <input class="field" id="plPickSearch" type="search" placeholder="Search songs to add"
+                    autocomplete="off" aria-label="Search songs to add">
                 <ul class="plist" id="plPickList"></ul>
             </div>
             <ul class="plist glass" id="plSongs"></ul>
@@ -1065,41 +2423,68 @@
     <div class="mini" id="mini" role="region" aria-label="Now playing">
         <img class="mini-art" id="miniArt" alt="">
         <div class="mini-info" id="miniInfo" role="button" tabindex="0" aria-label="Open queue">
-            <div class="mini-title" id="miniTitle"><span class="marquee"><span class="marquee-track"><span class="mq"></span></span></span></div>
-            <div class="mini-artist" id="miniArtist"><span class="marquee"><span class="marquee-track"><span class="mq"></span></span></span></div>
+            <div class="mini-title" id="miniTitle"><span class="marquee"><span class="marquee-track"><span
+                            class="mq"></span></span></span></div>
+            <div class="mini-artist" id="miniArtist"><span class="marquee"><span class="marquee-track"><span
+                            class="mq"></span></span></span></div>
         </div>
         <div class="mini-controls">
-            <button class="mini-shuffle glow" id="miniShuffle" aria-pressed="false" aria-label="Shuffle: off" data-tip="Shuffle off">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M10.59 9.17 5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z"/></svg>
+            <button class="mini-shuffle glow" id="miniShuffle" aria-pressed="false" aria-label="Shuffle: off"
+                data-tip="Shuffle off">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                    <path
+                        d="M10.59 9.17 5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z" />
+                </svg>
             </button>
             <button class="mini-prev glow" id="miniPrev" aria-label="Previous song">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zM9.5 12 18 18V6z"/></svg>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M6 6h2v12H6zM9.5 12 18 18V6z" />
+                </svg>
             </button>
             <button class="mini-play glow" id="miniPlay" aria-label="Play or pause">
-                <svg class="i-play" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
-                <svg class="i-pause" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>
+                <svg class="i-play" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M8 5v14l11-7z" />
+                </svg>
+                <svg class="i-pause" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M7 5h4v14H7zM13 5h4v14h-4z" />
+                </svg>
             </button>
             <button class="mini-next glow" id="miniNext" aria-label="Next song">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/></svg>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z" />
+                </svg>
             </button>
-            <button class="mini-repeat glow" id="miniRepeat" data-mode="off" aria-label="Repeat: off" data-tip="Repeat off">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"/></svg>
+            <button class="mini-repeat glow" id="miniRepeat" data-mode="off" aria-label="Repeat: off"
+                data-tip="Repeat off">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z" />
+                </svg>
                 <span class="rep-one">1</span>
             </button>
             <div class="mini-vol-wrap">
                 <button class="mini-vol glow" id="miniVol" aria-label="Volume" aria-expanded="false">
-                    <svg class="i-vol-on" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 4V5L7 9H3z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-                    <svg class="i-vol-off" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 4V5L7 9H3z"/><path d="M16 9l6 6M22 9l-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                    <svg class="i-vol-on" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M3 9v6h4l5 4V5L7 9H3z" />
+                        <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" />
+                    </svg>
+                    <svg class="i-vol-off" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M3 9v6h4l5 4V5L7 9H3z" />
+                        <path d="M16 9l6 6M22 9l-6 6" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" />
+                    </svg>
                 </button>
                 <div class="vol-pop" id="volPop" role="group" aria-label="Volume">
-                    <input class="vol-slider" id="miniVolume" type="range" min="0" max="1" step="0.01" value="1" aria-label="Volume">
+                    <input class="vol-slider" id="miniVolume" type="range" min="0" max="1" step="0.01" value="1"
+                        aria-label="Volume">
                     <span class="vol-pct" id="volPct">100%</span>
                 </div>
             </div>
         </div>
         <div class="mini-seek">
             <span class="mini-time" id="miniCur">0:00</span>
-            <input class="progress mini-progress" id="miniProgress" type="range" min="0" max="100" value="0" aria-label="Seek">
+            <input class="progress mini-progress" id="miniProgress" type="range" min="0" max="100" value="0"
+                aria-label="Seek">
             <span class="mini-time" id="miniDur">0:00</span>
         </div>
     </div>
@@ -1120,7 +2505,8 @@
             <ul class="q-list" id="qList"></ul>
             <p class="q-empty" id="qEmpty" hidden>The queue is empty.</p>
             <div class="q-add" id="qAdd" hidden>
-                <div class="q-subhead"><span>Not in queue</span><button class="q-text glow" id="qAddAll">Add all</button></div>
+                <div class="q-subhead"><span>Not in queue</span><button class="q-text glow" id="qAddAll">Add
+                        all</button></div>
                 <ul class="q-list" id="qAddList"></ul>
             </div>
         </div>
@@ -1155,7 +2541,7 @@
                 artist: "Anuv Jain",
                 image: "tukehdetoh16d.jpg",
                 audio: "tukehdetoh16d.mp3",
-                tags: ["16D","Indian Indie", "Acoustic Pop"],
+                tags: ["16D", "Indian Indie", "Acoustic Pop"],
                 colors: ["#d06105", "#6f2f07"],
                 cardColors: ["#362305", "#471f03"]
             },
@@ -1164,7 +2550,7 @@
                 artist: "Charlie Puth",
                 image: "smellslikeme16d.jpg",
                 audio: "smellslikeme16d.mp3",
-                tags: ["16D","Pop", "Synth-Pop"],
+                tags: ["16D", "Pop", "Synth-Pop"],
                 colors: ["#a97b65", "#624439"],
                 cardColors: ["#3a2b22", "#34261b"]
             },
@@ -1173,7 +2559,7 @@
                 artist: "Ed Sheeran, Arijit Singh",
                 image: "sapphire16dft.arijitsingh.jpg",
                 audio: "sapphire16dft.arijitsingh.mp3",
-                tags: ["16D","Pop", "Punjabi Pop Fusion"],
+                tags: ["16D", "Pop", "Punjabi Pop Fusion"],
                 colors: ["#d4578f", "#672d46"],
                 cardColors: ["#913b61", "#350a1f"]
             },
@@ -1182,7 +2568,7 @@
                 artist: "Kushagra, Bharath & Saaheal",
                 image: "findingher16d.jpg",
                 audio: "findingher16d.mp3",
-                tags: ["16D","Indie Pop", "Hindi Indie"],
+                tags: ["16D", "Indie Pop", "Hindi Indie"],
                 colors: ["#677341", "#394924"],
                 cardColors: ["#354524", "#0c1f0b"]
             },
@@ -1191,7 +2577,7 @@
                 artist: "Anuv Jain",
                 image: "arzkiyahai16d.jpg",
                 audio: "arzkiyahai16d.mp3",
-                tags: ["16D","Indie Pop", "Indian Fusion"],
+                tags: ["16D", "Indie Pop", "Indian Fusion"],
                 colors: ["#363636", "#4d4d4d"],
                 cardColors: ["#303030", "#0d0d0d"]
             },
@@ -1200,7 +2586,7 @@
                 artist: "Ed Sheeran, Karan Aujla",
                 image: "symmetry16dft.karanaujla.jpg",
                 audio: "symmetry16dft.karanaujla.mp3",
-                tags: ["16D","Pop", "Punjabi Fusion"],
+                tags: ["16D", "Pop", "Punjabi Fusion"],
                 colors: ["#c04e7f", "#6a2a45"],
                 cardColors: ["#3e1d2c", "#27121b"]
             },
@@ -1209,7 +2595,7 @@
                 artist: "Shashwat Sachdev, Hanumankind, Jasmine Sandlas & Sudhir Yaduvanshi",
                 image: "dhurandar8d.jpg",
                 audio: "dhurandar8d.mp3",
-                tags: ["8D","Hip Hop / Rap", "Punjabi"],
+                tags: ["8D", "Hip Hop / Rap", "Punjabi"],
                 colors: ["#1f323e", "#19252c"],
                 cardColors: ["#1C2228", "#0B0F13"]
             },
@@ -1431,10 +2817,13 @@
             audio.addEventListener("play", () => { logPlay(p); current = p; refreshNowPlaying(); });
             audio.addEventListener("pause", refreshNowPlaying);
             audio.addEventListener("ended", () => {
-                if (repeatMode === "one") { lastLogged = null; audio.currentTime = 0; audio.play().catch(() => {}); return; }
-                // Like YouTube Music: the queue always continues. When it is over, "repeat all" loops it, autoplay adds a
-                // similar song, otherwise playback just stops (the mini player stays, ready at the start of the song).
-                const next = queue[queue.indexOf(p) + 1] || (repeatMode === "all" ? queue[0] : null) || (autoplay ? pickSimilar(p) : null);
+                if (repeatMode === "one") { lastLogged = null; audio.currentTime = 0; audio.play().catch(() => { }); return; }
+                // Autoplay ON: the queue continues; when it is over, "repeat all" loops it, otherwise a similar song is added.
+                // Autoplay OFF: the song just ends (the mini player stays, ready at the start of the song); only "repeat all" keeps going.
+                const nextInQueue = queue[queue.indexOf(p) + 1];
+                const next = autoplay
+                    ? (nextInQueue || (repeatMode === "all" ? queue[0] : null) || pickSimilar(p))
+                    : (repeatMode === "all" ? (nextInQueue || queue[0]) : null);
                 if (next) { next.playNow(); return; }
                 resetPlayer(p);
                 refreshNowPlaying();
@@ -1443,7 +2832,7 @@
             // Clicking a card (or pressing Enter/Space on its album art) toggles playback
             function toggle() {
                 players.forEach(o => { if (o !== p) resetPlayer(o); });
-                if (audio.paused) { ensureInQueue(p); audio.play().catch(() => {}); }
+                if (audio.paused) { ensureInQueue(p); audio.play().catch(() => { }); }
                 else audio.pause();
                 badge.classList.remove("pop");
                 void badge.offsetWidth;
@@ -1453,7 +2842,7 @@
             p.playNow = () => {
                 players.forEach(o => { if (o !== p) resetPlayer(o); });
                 ensureInQueue(p);
-                audio.play().catch(() => {});
+                audio.play().catch(() => { });
             };
             // Hamburger on the album art: shuffle play, play next, add to queue, add to playlist
             menuBtn.addEventListener("click", () => showMenu(menuBtn, [
@@ -1531,7 +2920,7 @@
             miniCur.textContent = fmt(a.currentTime);
             miniDur.textContent = fmt(a.duration);
             if ("mediaSession" in navigator && isFinite(a.duration) && a.duration > 0) {   // lets the system show / seek the progress
-                try { navigator.mediaSession.setPositionState({ duration: a.duration, playbackRate: 1, position: Math.min(a.currentTime, a.duration) }); } catch (e) {}
+                try { navigator.mediaSession.setPositionState({ duration: a.duration, playbackRate: 1, position: Math.min(a.currentTime, a.duration) }); } catch (e) { }
             }
         }
 
@@ -1569,7 +2958,7 @@
         function restartCurrent() {
             lastLogged = null;
             current.audio.currentTime = 0;
-            if (current.audio.paused) current.audio.play().catch(() => {});
+            if (current.audio.paused) current.audio.play().catch(() => { });
         }
 
         // Next: with "repeat one" it restarts the song; at the end of the queue "repeat all" loops, autoplay adds a similar song, otherwise nothing happens
@@ -1652,7 +3041,7 @@
 
         function openQueue() {
             if (!current) return;
-            document.documentElement.style.setProperty("--mini-top", (mini.offsetHeight + 12) + "px");   // sit just above the mini player
+            document.documentElement.style.setProperty("--mini-top", (mini.offsetHeight + (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--mini-gap")) || 36)) + "px");   // sit just above the mini player
             closeVolPop();
             queueEl.classList.add("open");
         }
@@ -1696,7 +3085,7 @@
             const rowH = rows.length > 1 ? rows[1].offsetTop - rows[0].offsetTop : item.offsetHeight;
             const startY = e.clientY, startScroll = qBody.scrollTop;
             let pointerY = e.clientY, to = from, raf = 0, done = false;
-            try { handle.setPointerCapture(e.pointerId); } catch (err) {}
+            try { handle.setPointerCapture(e.pointerId); } catch (err) { }
             item.classList.add("dragging");
             qList.classList.add("sorting");
 
@@ -1757,7 +3146,7 @@
         function setAutoplay(on) {
             autoplay = on;
             autoBtn.setAttribute("aria-checked", String(on));
-            autoBtn.setAttribute("aria-label", on ? "Autoplay on: similar songs keep playing when the queue ends" : "Autoplay off: playback stops when the queue ends");
+            autoBtn.setAttribute("aria-label", on ? "Autoplay on: the next song starts when a song ends" : "Autoplay off: playback stops when a song ends");
             autoBtn.dataset.tip = on ? "Autoplay on" : "Autoplay off";
         }
         setAutoplay(true);
@@ -1855,7 +3244,7 @@
         let swipe = null;
         mini.addEventListener("pointerdown", e => {
             if (!current || e.target.closest("button, input, .vol-pop") || (e.pointerType === "mouse" && e.button !== 0)) return;
-            swipe = { id: e.pointerId, x: e.clientX, y: e.clientY, axis: null, d: 0 };
+            swipe = { id: e.pointerId, x: e.clientX, y: e.clientY, axis: null, d: 0, peak: 0 };
         });
         mini.addEventListener("pointermove", e => {
             if (!swipe || e.pointerId !== swipe.id) return;
@@ -1865,7 +3254,7 @@
                 if (Math.abs(dx) >= Math.abs(dy)) swipe.axis = "x";
                 else if (dy > 0) swipe.axis = "y";               // down: dismiss
                 else { swipe = null; return; }                   // up: nothing
-                try { mini.setPointerCapture(e.pointerId); } catch (err) {}
+                try { mini.setPointerCapture(e.pointerId); } catch (err) { }
                 mini.classList.add("swiping");
             }
             if (swipe.axis === "x") {
@@ -1874,13 +3263,14 @@
                 mini.style.opacity = String(1 - Math.min(Math.abs(dx) / 500, .35));
             } else {
                 swipe.d = Math.max(0, dy);
+                if (swipe.d > swipe.peak) swipe.peak = swipe.d;
                 mini.style.transform = `translateY(${swipe.d * DRAG_RESIST}px)`;
                 mini.style.opacity = String(1 - Math.min(swipe.d / 400, .5));
             }
         });
         function endSwipe(e) {
             if (!swipe || e.pointerId !== swipe.id) return;
-            const { axis, d } = swipe;
+            const { axis, d, peak } = swipe;
             swipe = null;
             if (!axis) return;
             justSwiped = true;
@@ -1890,7 +3280,7 @@
             if (axis === "y") {
                 mini.style.transform = "";
                 mini.style.opacity = "";
-                if (!cancelled && d > 60) dismissPlayer();       // far enough: it slides away; otherwise it springs back
+                if (!cancelled && d > 60 && d >= peak - 8) dismissPlayer();       // far enough: it slides away; otherwise it springs back
                 return;
             }
             if (cancelled || Math.abs(d) < 70) { mini.style.transform = ""; mini.style.opacity = ""; return; }   // too short: spring back
@@ -1924,14 +3314,15 @@
                 queueEl.style.opacity = String(1 - Math.min(sheetDy / 500, .5));
             });
         }
-        function sheetEnd(dy, velocity = 0) {   // letting go: closes if pulled far (or flicked) enough, otherwise settles back
+        function sheetEnd(dy, velocity = 0, peak = dy) {   // letting go: closes if pulled far (or flicked) enough, otherwise settles back
             cancelAnimationFrame(sheetRaf);
             sheetRaf = 0;
             queueEl.classList.remove("sheet-drag");
             queueEl.classList.add("sheet-release");
             queueEl.style.transform = "";
             queueEl.style.opacity = "";
-            if (dy > 90 || (dy > 30 && velocity > 0.6)) closeQueue();
+            const comingBack = dy < peak - 8 || velocity < -0.05;   // the finger moved back up before letting go: keep it open
+            if (!comingBack && (dy > 90 || (dy > 30 && velocity > 0.6))) closeQueue();
             clearTimeout(sheetTimer);
             sheetTimer = setTimeout(() => queueEl.classList.remove("sheet-release"), 300);
         }
@@ -1941,7 +3332,7 @@
         queueEl.addEventListener("touchstart", e => {
             if (e.touches.length !== 1 || e.target.closest(".q-handle")) { sheet = null; return; }
             const t = e.touches[0];
-            sheet = { x: t.clientX, y: t.clientY, ly: t.clientY, lt: e.timeStamp, v: 0, dy: 0, on: false, inList: !!e.target.closest(".q-body") };
+            sheet = { x: t.clientX, y: t.clientY, ly: t.clientY, lt: e.timeStamp, v: 0, dy: 0, peak: 0, on: false, inList: !!e.target.closest(".q-body") };
         }, { passive: true });
         queueEl.addEventListener("touchmove", e => {
             if (!sheet) return;
@@ -1960,9 +3351,10 @@
             sheet.ly = t.clientY;
             sheet.lt = e.timeStamp;
             sheet.dy = Math.max(0, dy);
+            if (sheet.dy > sheet.peak) sheet.peak = sheet.dy;   // the furthest it was pulled down
             sheetMove(sheet.dy);
         }, { passive: false });
-        const sheetRelease = cancelled => { if (sheet && sheet.on) sheetEnd(cancelled ? 0 : sheet.dy, cancelled ? 0 : sheet.v); sheet = null; };
+        const sheetRelease = cancelled => { if (sheet && sheet.on) sheetEnd(cancelled ? 0 : sheet.dy, cancelled ? 0 : sheet.v, cancelled ? 0 : sheet.peak); sheet = null; };
         queueEl.addEventListener("touchend", () => sheetRelease(false));
         queueEl.addEventListener("touchcancel", () => sheetRelease(true));
 
@@ -1971,10 +3363,11 @@
             const grip = e.target.closest(".q-grab, .q-head");
             if (e.pointerType !== "mouse" || e.button !== 0 || !grip || e.target.closest("button")) return;
             const startY = e.clientY;
-            let dy = 0, v = 0, ly = startY, lt = e.timeStamp;
-            try { grip.setPointerCapture(e.pointerId); } catch (err) {}
+            let dy = 0, v = 0, peak = 0, ly = startY, lt = e.timeStamp;
+            try { grip.setPointerCapture(e.pointerId); } catch (err) { }
             const move = ev => {
                 dy = Math.max(0, ev.clientY - startY);
+                if (dy > peak) peak = dy;
                 const dt = ev.timeStamp - lt;
                 if (dt > 0) v = (ev.clientY - ly) / dt;
                 ly = ev.clientY;
@@ -1984,7 +3377,7 @@
             const up = () => {
                 grip.removeEventListener("pointermove", move);
                 ["pointerup", "pointercancel", "lostpointercapture"].forEach(t => grip.removeEventListener(t, up));
-                if (dy > 0) sheetEnd(dy, v);
+                if (peak > 0) sheetEnd(dy, v, peak);   // also when it was pulled back all the way to the top, so it settles properly
             };
             grip.addEventListener("pointermove", move);
             ["pointerup", "pointercancel", "lostpointercapture"].forEach(t => grip.addEventListener(t, up));
@@ -1993,7 +3386,7 @@
         /* ===== Saved data: playlists, play history and recent searches (kept in this browser) ===== */
         const store = {
             get(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } },
-            set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} cloudDirty(); }   // cloudDirty saves to the account when signed in
+            set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } cloudDirty(); }   // cloudDirty saves to the account when signed in
         };
         let playlists = store.get("mv.playlists", []);   // [{ id, name, created, songs: [song keys] }]
         let playLog = store.get("mv.history", []);       // [{ key, t }] newest first
@@ -2139,12 +3532,14 @@
                 html: `<input class="field" id="plNameInput" type="text" maxlength="60" placeholder="Playlist name" autocomplete="off">`,
                 actions: [
                     { label: "Cancel" },
-                    { label: "Create", primary: true, onClick: () => {
-                        const pl = createPlaylist(document.getElementById("plNameInput").value);
-                        if (songToAdd) { pl.songs.push(songToAdd.key); savePlaylists(); toast(`Added to "${pl.name}"`, songToAdd); }
-                        else toast(`Created "${pl.name}"`);
-                        if (view === "playlists") { openPl = pl.id; renderPlaylists(); if (!songToAdd) openPicker(); }
-                    } }
+                    {
+                        label: "Create", primary: true, onClick: () => {
+                            const pl = createPlaylist(document.getElementById("plNameInput").value);
+                            if (songToAdd) { pl.songs.push(songToAdd.key); savePlaylists(); toast(`Added to "${pl.name}"`, songToAdd); }
+                            else toast(`Created "${pl.name}"`);
+                            if (view === "playlists") { openPl = pl.id; renderPlaylists(); if (!songToAdd) openPicker(); }
+                        }
+                    }
                 ]
             });
         }
@@ -2428,7 +3823,7 @@
            The Firebase part lives in the <script type="module"> at the bottom of this file (window.mvCloud).
            While signed in, this browser's saved data is a copy of the account's data; signing out clears it. */
         let cloud = null, cloudUser = null, cloudTimer = 0, applyingCloud = false;
-        const rawSave = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+        const rawSave = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } };
 
         // The account icon left of the menu: a person icon, or your profile photo / first letter when signed in
         const accountBtn = document.getElementById("accountToggle");
@@ -2501,11 +3896,11 @@
         else addEventListener("mv-cloud", () => initCloud(window.mvCloud));
 
         async function signOutNow() {
-            try { if (cloudTimer) { clearTimeout(cloudTimer); await pushCloud(); } await cloud.out(); } catch (e) {}
+            try { if (cloudTimer) { clearTimeout(cloudTimer); await pushCloud(); } await cloud.out(); } catch (e) { }
             cloudUser = null;
             updateAccountButton();
             playlists = []; playLog = []; searches = [];   // this browser no longer keeps the account's data
-            ["mv.playlists", "mv.history", "mv.searches"].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+            ["mv.playlists", "mv.history", "mv.searches"].forEach(k => { try { localStorage.removeItem(k); } catch (e) { } });
             openPl = null;
             if (view !== "home") showView("home");
             toast("Signed out");
@@ -2541,7 +3936,7 @@
                 html: `<p class="about-title">${esc(ABOUT.title)}</p>
                        <p class="modal-sub" style="white-space:normal">${esc(ABOUT.text)}</p>
                        <div class="about-links">${ABOUT.links.map(l =>
-                           `<a class="about-link" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer"><span>${esc(l.label)}</span>${ICONS.external}</a>`).join("")}</div>`,
+                    `<a class="about-link" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer"><span>${esc(l.label)}</span>${ICONS.external}</a>`).join("")}</div>`,
                 actions: [{ label: "Close", primary: true }]
             });
         }
@@ -2576,7 +3971,7 @@
         document.body.appendChild(nudgeBox);
 
         function showNudge(key, cfg, onAction) {
-            try { localStorage.setItem("mv.nudge." + key, String(Date.now())); } catch (e) {}
+            try { localStorage.setItem("mv.nudge." + key, String(Date.now())); } catch (e) { }
             const el = document.createElement("div");
             el.className = "nudge glass";
             el.setAttribute("role", "status");
@@ -2599,7 +3994,7 @@
 
         function nudgeDue(key, cfg) {
             if (!cfg.enabled) return false;
-            let last = 0; try { last = +localStorage.getItem("mv.nudge." + key) || 0; } catch (e) {}
+            let last = 0; try { last = +localStorage.getItem("mv.nudge." + key) || 0; } catch (e) { }
             return Date.now() - last >= cfg.repeatHours * 3600000;
         }
 
@@ -2674,12 +4069,12 @@
                         if (!email || !pass) { msg("Enter your email and password."); return; }
                         run(async () => {
                             await (up ? cloud.signUp(email, pass) : cloud.signIn(email, pass));
-                            try { localStorage.setItem("mv.lastEmail", email); } catch (e) {}   // pre-fills the email next time (never the password)
+                            try { localStorage.setItem("mv.lastEmail", email); } catch (e) { }   // pre-fills the email next time (never the password)
                         });
                     };
                     $("#authGoogle").onclick = () => run(() => cloud.google());
                     $("#authForm").onsubmit = e => { e.preventDefault(); go(); };
-                    let last = ""; try { last = localStorage.getItem("mv.lastEmail") || ""; } catch (e) {}
+                    let last = ""; try { last = localStorage.getItem("mv.lastEmail") || ""; } catch (e) { }
                     if (last) { $("#authEmail").value = last; setTimeout(() => $("#authPass").focus(), 60); }
                     $("#authSwap").onclick = () => openSignIn(up ? "in" : "up");
                     if (!up) $("#authForgot").onclick = async () => {
@@ -2698,8 +4093,8 @@
         let mediaFor = null;
         function setupMediaSession() {
             if (!("mediaSession" in navigator)) return;
-            const on = (name, fn) => { try { navigator.mediaSession.setActionHandler(name, fn); } catch (e) {} };
-            on("play", () => { if (current) current.audio.play().catch(() => {}); });
+            const on = (name, fn) => { try { navigator.mediaSession.setActionHandler(name, fn); } catch (e) { } };
+            on("play", () => { if (current) current.audio.play().catch(() => { }); });
             on("pause", () => { if (current) current.audio.pause(); });
             on("previoustrack", previousSong);
             on("nexttrack", nextSong);
@@ -2720,10 +4115,31 @@
                         album: "MusicVerse",
                         artwork: [{ src: new URL(current.image, location.href).href, sizes: "512x512" }]
                     });
-                } catch (e) {}
+                } catch (e) { }
             }
             ms.playbackState = playing ? "playing" : "paused";
         }
+
+        /* ===== Click bounce ===== */
+        const BOUNCE_SEL = "button, a[href], [role=button], [role=tab], [role=menuitem], [role=switch], .chip, .tag, .card, .prow, .q-item, .pick-row, .sh-item, .plcard";
+        const BRAND_PARTS = ".brand .logo-wrap, .brand .brand-main";   // the logo and the heading bounce on their own
+        document.addEventListener("click", e => {
+            if (!e.target.closest) return;
+            const brandPart = e.target.closest(BRAND_PARTS);
+            // inside the brand link: bounce only the part that was clicked (nothing if the click was in the gap between them)
+            const el = brandPart || (e.target.closest(".brand") ? null : e.target.closest(BOUNCE_SEL));
+            if (!el || el.disabled) return;
+            const cls = brandPart ? "bounce" : (el.offsetWidth > 220 ? "bounce-soft" : "bounce");   // big cards bounce less
+            el.classList.remove("bounce", "bounce-soft");
+            void el.offsetWidth;
+            el.classList.add(cls);
+            const done = ev => {
+                if (ev.target !== el) return;   // ignore animations of things inside (equalizer, play badge)
+                el.classList.remove(cls);
+                el.removeEventListener("animationend", done);
+            };
+            el.addEventListener("animationend", done);
+        }, true);
 
         /* ===== Build the page ===== */
         function renderCards() {
@@ -2798,6 +4214,8 @@
             if (!chip) return;
             activeCategory = chip.dataset.cat;
             chipsEl.querySelectorAll(".chip").forEach(c => c.classList.toggle("active", c === chip));
+            searchInput.value = "";   // an earlier search must not hide the songs of the genre you picked
+            hideSearchHist();
             filterSongs();
         });
 
@@ -2969,7 +4387,7 @@
                 ]);
                 const app = appMod.initializeApp(FIREBASE_CONFIG);
                 const auth = A.getAuth(app), db = F.getFirestore(app);
-                await A.setPersistence(auth, A.browserLocalPersistence).catch(() => {});   // stay signed in until you sign out
+                await A.setPersistence(auth, A.browserLocalPersistence).catch(() => { });   // stay signed in until you sign out
                 ready({
                     configured: true,
                     onUser: cb => A.onAuthStateChanged(auth, cb),
@@ -2987,7 +4405,7 @@
             }
         }
     </script>
-        <script src="landing.js"></script>
+    <script src="landing.js"></script>
 </body>
 
 </html>

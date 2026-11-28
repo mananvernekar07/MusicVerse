@@ -188,7 +188,7 @@ The 16D and 8D tracks and album art shown on the site belong to their respective
 
 ## Author
 
-**Manan Vernekar**
+**Manan**
 
 [GitHub](https://github.com/mananvernekar07) · [LinkedIn](https://www.linkedin.com/in/manan-vernekar-34a2b5243/) · [YouTube](https://www.youtube.com/@intothemusicverse) · [Instagram](https://www.instagram.com/intothemusicverse/)
 

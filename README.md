@@ -2,11 +2,11 @@
 
 <img src="logo.png" alt="Into The MusicVerse logo" width="120">
 
-# MusicVerse 🎧 - Music Beyond Dimensions
+# Into The MusicVerse
 
 **Immersive 16D and 8D audio and remixes in one place, with smart search, genre filters, playlists and a queue.**
 
-[**Live webapp → musicverse0007.web.app**](https://musicverse0007.web.app)
+[**Live demo → musicverse0007.web.app**](https://musicverse0007.web.app)
 
 ![HTML5](https://img.shields.io/badge/HTML5-E34F26?logo=html5&logoColor=white)
 ![CSS3](https://img.shields.io/badge/CSS3-1572B6?logo=css3&logoColor=white)
@@ -25,6 +25,17 @@ The whole interface follows the song that is playing. The page background, the p
 
 > Put on your headphones, pick a song and press play.
 
+## What are 16D and 8D audio?
+
+8D and 16D are effects added to a normal stereo song so it feels like the sound moves around you, instead of coming from one place.
+
+- **8D audio:** the sound is panned left and right, often with reverb and spatial effects, so voices and instruments seem to circle your head.
+- **16D audio:** usually pushes the same idea further, with more layers of movement and depth, so the effect feels wider and more immersive.
+
+These are marketing names. The "D" does not mean real dimensions, and there is no official standard, so the effect differs from track to track.
+
+🎧 **Best with headphones or earphones.** On speakers most of the effect disappears. Keep the volume at a comfortable level.
+
 ## Screenshots
 
 | Landing page | Home |
@@ -42,9 +53,10 @@ The whole interface follows the song that is playing. The page background, the p
 ## Features
 
 ### Browsing and search
-- **Landing page** with the logo, a short description, **Sign in** and **Listen as guest**. Returning signed-in users skip it.
+- **Landing page** with the logo, a short description, **Sign in** and **Listen as guest**. Returning signed-in users skip it, and signing out brings you back to it.
 - **Song cards** in a responsive grid (4 per row on large screens, then 3, 2 and 1) with album art, genre tags, title and artist. Long names scroll sideways in a loop.
-- **Genre chips**: `16D` and `8D` are always pinned first, followed by the genres with the most songs (up to 10), newest first.
+- **Genre and playlist chips**: `16D` and `8D` are always pinned first, followed by up to 10 chips ranked by listening activity. Your playlists show up as chips too, and tapping one shows its songs.
+- **Smart ordering**: music cards and chips follow what is listened to most. It uses your own listening once you have listened for a while, and the community's total listening time before that (new accounts and guests).
 - **Search** across title, artist and genre, with **recent searches** under the search bar.
 - **Clickable tags, titles and artists**: click any of them on a card to search for it.
 - The top bar collapses as you scroll and comes back when you scroll up.
@@ -55,7 +67,7 @@ The whole interface follows the song that is playing. The page background, the p
 - **Queue panel** with drag-and-drop reordering, remove, clear, "Add all", and an **Autoplay** switch that keeps similar songs coming when the queue ends.
 - **Album art menu** on every card: *Shuffle play*, *Play next*, *Add to queue*, *Add to playlist*.
 - **Media keys and Bluetooth controls** through the Media Session API (play, pause, previous, next and seek, with artwork).
-- The **browser tab title** shows the song in the mini player (▶ song playing).
+- The **browser tab title** shows the song in the mini player (▶ playing, ⏸ paused).
 
 ### Library
 - **Playlists**: create, rename, delete, sort (Recent, Name, Most songs), add songs with a built-in search, and play or shuffle a whole playlist. Thumbnails show 1, 2, 3 or a 4-song collage of the album art.
@@ -66,6 +78,7 @@ The whole interface follows the song that is playing. The page background, the p
 ### Look and feel
 - **Dynamic colours** taken from the album art for the background, mini player, queue, menus, dialogs and toasts.
 - Frosted-glass surfaces, a soft glow that follows the cursor, and springy click and hover animations.
+- A softly pulsing glow around the landing page logo, which brightens on hover.
 - Fully responsive, from large desktops to small phones, including landscape.
 - Keyboard accessible, with focus styles, ARIA labels, and support for `prefers-reduced-motion`.
 
@@ -76,7 +89,7 @@ The whole interface follows the song that is playing. The page background, the p
 | Front end | HTML5, CSS3 (custom properties, container queries, `backdrop-filter`), vanilla JavaScript (ES6+) |
 | Audio | HTML5 `Audio`, Media Session API |
 | Colours | Canvas-based dominant colour extraction from album art |
-| Accounts and sync | Firebase Authentication (Google, email/password) and Cloud Firestore |
+| Accounts and sync | Firebase Authentication (Google, email/password) and Cloud Firestore (`users/{uid}` and `popularity/songs`) |
 | Local data | `localStorage` for guests (`mv.playlists`, `mv.history`, `mv.searches`) |
 | Hosting | Firebase Hosting |
 
@@ -86,8 +99,8 @@ The whole interface follows the song that is playing. The page background, the p
 musicverse/
 ├── index.html          # the whole app: markup, styles and scripts
 ├── landing.js          # landing page (Sign in / Listen as guest)
-├── logo.png            # header and landing page logo
-├── logo_tab.png        # browser tab icon
+├── logo.png            # landing page logo and link preview image
+├── logo_tab.png        # header logo and browser tab icon (transparent)
 ├── screenshots/        # images used in this README
 ├── *.jpg               # album art, one per song
 └── *.mp3               # audio, one per song
@@ -133,7 +146,10 @@ Then put the image and audio files next to `index.html`. Genre chips, search and
 |---|---|
 | `NEWEST_AT_TOP` | `true` if you add new songs at the top of the list (used to order genres by newest). |
 | `PINNED_TAGS` | Genres that always come first after "All". Default: `["16D", "8D"]`. |
-| `MAX_CATEGORIES` | How many genre chips to show after "All". The genres with the most songs are kept. |
+| `MAX_CATEGORIES` | How many chips (genres and playlists) to show after "All". |
+| `MAX_PLAYLIST_CHIPS` | The most playlist chips shown at once. |
+| `PLAYLIST_BONUS` | A small head start so playlists appear before there is any listening activity. |
+| `BLEND_FULL_SECONDS` | How many seconds of your own listening before the ranking is fully yours. |
 | `NUDGES` | The small subscribe and sign-in reminders. Set `enabled: false` to turn one off. |
 | `ABOUT` | Text and links shown in the About dialog (YouTube, Instagram, GitHub, LinkedIn). |
 | `LOGO_BG` / `LOGO_TINT` | Colours used when no song is playing. Change them if you change the logo. |
@@ -148,7 +164,7 @@ Accounts and cloud sync use Firebase. To use your own project:
 2. Paste its config into `FIREBASE_CONFIG` in the `<script type="module">` block at the bottom of `index.html`.
 3. In **Authentication → Sign-in method**, enable **Google** and **Email/Password**.
 4. In **Authentication → Settings → Authorized domains**, add the domain you will host on.
-5. Create a **Firestore** database and use rules so each user can only read and write their own data:
+5. Create a **Firestore** database and use rules so each user can only read and write their own data. The `popularity` document holds the total listening time per song (anyone can read it, signed-in users add to it):
 
 ```
 rules_version = '2';
@@ -156,6 +172,10 @@ service cloud.firestore {
   match /databases/{database}/documents {
     match /users/{uid} {
       allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+    match /popularity/{doc} {
+      allow read: if true;
+      allow write: if request.auth != null;
     }
   }
 }
@@ -188,7 +208,7 @@ The 16D and 8D tracks and album art shown on the site belong to their respective
 
 ## Author
 
-**Manan**
+**Manan Vernekar**
 
 [GitHub](https://github.com/mananvernekar07) · [LinkedIn](https://www.linkedin.com/in/manan-vernekar-34a2b5243/) · [YouTube](https://www.youtube.com/@intothemusicverse) · [Instagram](https://www.instagram.com/intothemusicverse/)
 

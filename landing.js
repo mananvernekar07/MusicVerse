@@ -65,7 +65,6 @@ body.landing-open { overflow: hidden; }
 
 .landing-logo { width: clamp(88px, 17vh, 132px); height: clamp(88px, 17vh, 132px); margin: 0 auto clamp(14px, 2.6vh, 22px); border-radius: 30px; }
 .landing-logo img { display: block; width: 100%; height: 100%; border-radius: 30px; object-fit: cover; }
-.landing-logo.glow::before { opacity: 1; border-radius: 30px; box-shadow: 0 0 36px 6px rgba(120, 180, 220, .32); }
 
 .landing-title { margin: 0; font-family: 'Open Sans', system-ui, Arial, sans-serif; font-size: clamp(30px, 7.5vw, 40px); font-weight: 700; line-height: 1.1; letter-spacing: -.015em; color: #fff; text-wrap: balance; }
 .landing-text { margin: clamp(18px, 3.2vh, 26px) 0 0; font-size: 15.5px; line-height: 1.6; color: rgba(255, 255, 255, .9); }
@@ -86,8 +85,13 @@ body.landing-open { overflow: hidden; }
 }
 .landing-actions .pill.bounce, .landing-actions .pill.bounce-soft { animation: none; }   /* the site-wide click bounce is off for these two buttons */
 .landing-actions .pill:not(.primary) { background: rgba(255, 255, 255, .14); border: 1px solid rgba(255, 255, 255, .22); }
+.landing .landing-logo.glow::before {
+    display: block; opacity: 0; border-radius: 30px;
+    box-shadow: 0 0 40px 8px rgba(120, 180, 220, .4);
+    transition: opacity .35s ease;
+}
 @media (hover: hover) {
-    .landing-logo.glow:hover::before { box-shadow: 0 0 46px 10px rgba(120, 180, 220, .42); }
+    .landing .landing-logo.glow:hover::before { opacity: 1; }
 }
 @media (min-width: 480px) { .landing-actions { flex-direction: row; } .landing-actions .pill { flex: 1; } }
 @media (max-width: 479px) {
@@ -113,8 +117,7 @@ body.landing-open { overflow: hidden; }
     .landing-note { margin-top: 12px; }
 }
 
-@media (prefers-reduced-motion: reduce) { .landing, .landing * { transition: none !important; animation: none !important; } }
-`;
+@media (prefers-reduced-motion: reduce) { .landing, .landing * { transition: none !important; animation: none !important; } }`;
     var style = document.createElement("style");
     style.textContent = css;
     document.head.appendChild(style);
@@ -216,14 +219,19 @@ body.landing-open { overflow: hidden; }
     });
 
     /* ---------- follows the account: signing in closes it, signing out brings it back ---------- */
+    var wasSignedIn = false;   // true while an account is signed in during this visit
     function onUser(user) {
         if (user) {
+            wasSignedIn = true;
             write("localStorage", SIGNED_KEY, "1");
+            drop("sessionStorage", GUEST_KEY);   // an account is in use now, so this visit is no longer "guest"
             hideLanding();
         } else {
-            var hadAccount = read("localStorage", SIGNED_KEY) === "1";
+            var hadAccount = wasSignedIn || read("localStorage", SIGNED_KEY) === "1";
+            wasSignedIn = false;
             drop("localStorage", SIGNED_KEY);
-            if (hadAccount && read("sessionStorage", GUEST_KEY) !== "1") {
+            if (hadAccount) {                    // signed out (or the saved sign-in ended): back to the landing page
+                drop("sessionStorage", GUEST_KEY);
                 if (typeof dismissPlayer === "function") dismissPlayer();   // stop the music behind the landing page
                 showLanding();
             }

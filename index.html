@@ -2056,6 +2056,17 @@
             font-size: 12px;
         }
 
+        .nudge-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .nudge-sec {
+            font-size: 12px;
+        }
+
         .nudge-x {
             position: absolute;
             top: 6px;
@@ -2684,6 +2695,7 @@
         let unshuffled = [];      // the queue order from before shuffling, restored when shuffle is turned off
         let justSwiped = false;   // set right after a swipe so letting go does not also open the queue
         let autoplay = true;      // when a song ends, the next song in the queue starts (switch in the queue panel)
+        let queueScope = "All";   // which category the queue was built from ("All", a genre, or "@pl:<id>")
         let volume = 1;   // shared by every song; set from the mini player
         const byKey = new Map();    // song key (its audio file) -> player; playlists and history store these keys
         let lastLogged = null;      // the song already written to the play history, so pausing/resuming does not log it twice
@@ -2844,8 +2856,7 @@
                     ? (nextInQueue || (repeatMode === "all" ? queue[0] : null) || pickSimilar(p))
                     : (repeatMode === "all" ? (nextInQueue || queue[0]) : null);
                 if (next) { next.playNow(); return; }
-                resetPlayer(p);
-                refreshNowPlaying();
+                lastLogged = null; audio.currentTime = 0; audio.play().catch(() => { });
             });
 
             // Clicking a card (or pressing Enter/Space on its album art) toggles playback
@@ -2863,6 +2874,10 @@
                 ensureInQueue(p);
                 audio.play().catch(() => { });
             };
+            function cardPlay() {
+                if (audio.paused && p !== current) applyScope(p);   // resuming the current song never rebuilds the queue
+                toggle();
+            }
             // Hamburger on the album art: shuffle play, play next, add to queue, add to playlist
             menuBtn.addEventListener("click", () => showMenu(menuBtn, [
                 { label: "Shuffle play", icon: ICONS.shuffle, onClick: () => shufflePlay(p) },
@@ -2895,10 +2910,10 @@
                 if (dragged || e.target.closest(".art-menu")) return;
                 const link = e.target.closest(".tag, .song-title .mq, .artist .mq");
                 if (link) { searchFor(link.textContent.trim()); return; }
-                toggle();
+                cardPlay();
             });
             art.addEventListener("keydown", e => {
-                if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); }
+                if (e.key === "Enter" || e.key === " ") { e.preventDefault(); cardPlay(); }
             });
 
         }
@@ -2962,11 +2977,34 @@
             mini.classList.toggle("playing", current === playing);
             syncMiniProgress();
         }
+        // The songs a category contains, in the order the cards are ranked (a playlist keeps its own order)
+        function scopeSongs(scope) {
+            if (scope === "All") return rankedPlayers();
+            if (scope.startsWith("@pl:")) {
+                const pl = playlists.find(x => x.id === scope.slice(4));
+                return pl ? pl.songs.map(k => byKey.get(k)).filter(Boolean) : rankedPlayers();
+            }
+            const c = scope.toLowerCase();
+            return rankedPlayers().filter(x => x.tags.some(t => t.toLowerCase() === c));
+        }
 
+        // Playing a card while a different chip is selected rebuilds the queue from that chip's songs
+        function applyScope(p) {
+            const scope = activeCategory;
+            if (scope === queueScope && queue.includes(p)) return;
+            const wasShuffle = shuffle;
+            if (wasShuffle) setShuffle(false);
+            queueScope = scope;
+            queue = scopeSongs(scope);
+            if (!queue.includes(p)) queue.push(p);
+            renderQueue();
+            if (wasShuffle) { current = p; setShuffle(true); }
+        }
         // Autoplay: when the queue is over, pick a song that shares genres with the last one and was not played a moment ago
         function pickSimilar(from) {
             const recent = playLog.slice(0, 3).map(h => h.key);
-            let pool = players.filter(x => x !== from);
+            let pool = scopeSongs(queueScope).filter(x => x !== from);
+            if (!pool.length) return null;   // no other song in this genre: stop instead of jumping to another genre
             const fresh = pool.filter(x => !recent.includes(x.key));
             if (fresh.length) pool = fresh;
             if (!pool.length) return null;
@@ -2984,9 +3022,12 @@
         function nextSong() {
             if (!current) return;
             if (repeatMode === "one") { restartCurrent(); return; }
-            const next = queue[queue.indexOf(current) + 1] || (repeatMode === "all" ? queue[0] : null) || (autoplay ? pickSimilar(current) : null);
-            if (next) next.playNow();
-            else toast("That was the last song in the queue", current);
+            const next = queue[queue.indexOf(current) + 1]
+                || (repeatMode === "all" ? queue[0] : null)
+                || (autoplay ? pickSimilar(current) : null);
+            if (next && next !== current) next.playNow();
+            else restartCurrent();   // nothing else to play: start this song over
+
         }
 
         document.getElementById("miniPlay").addEventListener("click", () => current && current.toggle());
@@ -3031,8 +3072,7 @@
         // Rebuilds both lists: the queue, and the songs that are not in it
         function renderQueue() {
             qList.innerHTML = queue.map(p => qRow(p, true)).join("");
-            const missing = players.filter(p => !queue.includes(p));
-            qAddList.innerHTML = missing.map(p => qRow(p, false)).join("");
+            const missing = scopeSongs(queueScope).filter(p => !queue.includes(p)); qAddList.innerHTML = missing.map(p => qRow(p, false)).join("");
             qAdd.hidden = !missing.length;
             qEmpty.hidden = queue.length > 0;
             qCount.textContent = queue.length + (queue.length === 1 ? " song" : " songs");
@@ -3078,8 +3118,7 @@
             if (e.target.closest("#qAuto")) { setAutoplay(!autoplay); return; }
             if (e.target.closest("#qClose")) { closeQueue(); return; }
             if (e.target.closest("#qClear")) { queue = current ? [current] : []; renderQueue(); return; }
-            if (e.target.closest("#qAddAll")) { players.forEach(p => { if (!queue.includes(p)) queue.push(p); }); renderQueue(); return; }
-            const li = e.target.closest(".q-item");
+            if (e.target.closest("#qAddAll")) { scopeSongs(queueScope).forEach(p => { if (!queue.includes(p)) queue.push(p); }); renderQueue(); return; } const li = e.target.closest(".q-item");
             if (!li || e.target.closest(".q-handle")) return;
             const p = players[+li.dataset.id];
             const act = e.target.closest(".q-act");
@@ -3410,6 +3449,26 @@
         let playlists = store.get("mv.playlists", []);   // [{ id, name, created, songs: [song keys] }]
         let playLog = store.get("mv.history", []);       // [{ key, t }] newest first
         let searches = store.get("mv.searches", []);     // recent search words, newest first
+        let subscribed = store.get("mv.subscribed", false);   // set once the person subscribes or says they already have
+        function markSubscribed() { subscribed = true; store.set("mv.subscribed", true); }
+        async function verifySubscription() {
+            if (!cloud || !cloud.checkSubscription) { toast("Verification isn't available on this site yet."); return; }
+            try {
+                const yes = await cloud.checkSubscription();
+                if (yes) { markSubscribed(); toast("Subscribed ✓ Thanks for the support!"); }
+                else toast("No subscription found for that Google account.");
+            } catch (e) {
+                const quiet = ["auth/popup-closed-by-user", "auth/cancelled-popup-request"];
+                if (quiet.includes(e.code)) return;
+                const msg = {
+                    "auth/popup-blocked": "Allow pop-ups to verify your subscription.",
+                    "auth/credential-already-in-use": "That Google account is linked to another MusicVerse account.",
+                    "auth/user-mismatch": "Please choose the Google account you're signed in with."
+                }[e.code] || "Couldn't verify your subscription right now.";
+                console.error("Subscription check failed:", e);
+                toast(msg);
+            }
+        }
         const savePlaylists = () => { store.set("mv.playlists", playlists); renderChips(); filterSongs(); };   // the chips follow playlist changes
 
         const ICONS = {
@@ -3602,6 +3661,7 @@
         /* ===== Song options (the hamburger on the album art) ===== */
         function shufflePlay(p) {
             if (shuffle) setShuffle(false);
+            queueScope = "All";
             queue = players.slice();
             renderQueue();
             p.playNow();
@@ -3763,6 +3823,7 @@
             const list = plSongsOf(pl);
             if (!list.length) { toast("This playlist is empty"); return; }
             if (shuffle) setShuffle(false);
+            queueScope = "@pl:" + pl.id;
             queue = list.slice();
             const start = opts.start || list[0];
             start.playNow();
@@ -3964,7 +4025,7 @@
         async function pushCloud() {
             cloudTimer = 0;
             if (!cloud || !cloudUser) return;
-            try { await cloud.save(cloudUser.uid, { playlists, history: playLog, searches, listen }); }
+            try { await cloud.save(cloudUser.uid, { playlists, history: playLog, searches, listen, subscribed }); }
             catch (e) { toast("Couldn't save to your account. Check your connection."); }
         }
 
@@ -3990,6 +4051,7 @@
             rawSave("mv.history", playLog);
             rawSave("mv.searches", searches);
             rawSave("mv.listen", listen);
+            if (remote.subscribed) { subscribed = true; rawSave("mv.subscribed", true); }
             applyingCloud = false;
             refreshRanking();   // new account: no listening yet, so the server's popularity decides; otherwise yours
             if (view === "playlists") renderPlaylists();
@@ -4070,6 +4132,7 @@
                 title: "Enjoying MusicVerse?",
                 text: "Subscribe on YouTube for more 16D and 8D audio.",
                 button: "Subscribe",
+                secondary: "Already subscribed",
                 link: "YouTube"              // the label of a link in ABOUT above
             },
             signin: {
@@ -4087,30 +4150,36 @@
         nudgeBox.className = "nudges";
         document.body.appendChild(nudgeBox);
 
-        function showNudge(key, cfg, onAction) {
+        function showNudge(key, cfg, onAction, onSecondary) {
             try { localStorage.setItem("mv.nudge." + key, String(Date.now())); } catch (e) { }
             const el = document.createElement("div");
             el.className = "nudge glass";
             el.setAttribute("role", "status");
-            if (current) el.style.backgroundImage = tintFor(current);   // same colours as the mini player
+            if (current) el.style.backgroundImage = tintFor(current);
             el.innerHTML = `<button class="nudge-x" type="button" aria-label="Close">&times;</button>
-                <div class="nudge-title">${esc(cfg.title)}</div>
-                <div class="nudge-text">${esc(cfg.text)}</div>
-                <button class="pill primary nudge-go" type="button">${esc(cfg.button)}</button>`;
+        <div class="nudge-title">${esc(cfg.title)}</div>
+        <div class="nudge-text">${esc(cfg.text)}</div>
+        <div class="nudge-row">
+            <button class="pill primary nudge-go" type="button">${esc(cfg.button)}</button>
+            ${cfg.secondary ? `<button class="link-btn nudge-sec" type="button">${esc(cfg.secondary)}</button>` : ""}
+        </div>`;
             nudgeBox.appendChild(el);
             requestAnimationFrame(() => el.classList.add("show"));
             let timer = 0;
             const close = () => { clearTimeout(timer); el.classList.remove("show"); setTimeout(() => el.remove(), 350); };
             const arm = ms => { clearTimeout(timer); timer = setTimeout(close, ms); };
             arm(cfg.autoCloseSeconds * 1000);
-            el.addEventListener("pointerenter", () => clearTimeout(timer));   // reading it: do not close
+            el.addEventListener("pointerenter", () => clearTimeout(timer));
             el.addEventListener("pointerleave", () => arm(4000));
             el.querySelector(".nudge-x").onclick = close;
             el.querySelector(".nudge-go").onclick = () => { close(); onAction(); };
+            const sec = el.querySelector(".nudge-sec");
+            if (sec) sec.onclick = () => { close(); if (onSecondary) onSecondary(); };
         }
 
         function nudgeDue(key, cfg) {
             if (!cfg.enabled) return false;
+            if (key === "subscribe" && subscribed) return false;   // already subscribed: never show it again
             let last = 0; try { last = +localStorage.getItem("mv.nudge." + key) || 0; } catch (e) { }
             return Date.now() - last >= cfg.repeatHours * 3600000;
         }
@@ -4121,13 +4190,16 @@
             if (players.some(p => !p.audio.paused)) listenSeconds++;
             if (nudgeBox.children.length || !modalEl.hidden || document.hidden) return;   // one at a time, never over a dialog
             const sg = NUDGES.signin, sb = NUDGES.subscribe;
+
             if (cloud && !cloudUser && listenSeconds >= sg.afterListeningSeconds && nudgeDue("signin", sg)) {
                 showNudge("signin", sg, () => openSignIn("in"));
                 return;
             }
             const yt = ABOUT.links.find(l => l.label === sb.link);
             if (yt && siteSeconds >= sb.afterSeconds && nudgeDue("subscribe", sb)) {
-                showNudge("subscribe", sb, () => window.open(yt.url, "_blank", "noopener,noreferrer"));
+                showNudge("subscribe", sb,
+                    () => { window.open(yt.url, "_blank", "noopener,noreferrer"); markSubscribed(); },
+                    () => { markSubscribed(); toast("Thanks for subscribing!"); });
             }
         }, 1000);
 
@@ -4506,7 +4578,6 @@
             projectId: "musicverse0007",
             appId: "1:1063320942198:web:df4b5d7e5deaa848bb5157"
         };
-
         const ready = api => { window.mvCloud = api; window.dispatchEvent(new Event("mv-cloud")); };
 
         if (String(FIREBASE_CONFIG.apiKey).startsWith("PASTE")) {

@@ -1,12 +1,12 @@
 <div align="center">
 
-<img src="logo.png" alt="Into The MusicVerse logo" width="120">
+<img src="logo.png" alt="MusicVerse logo" width="120">
 
-# Into The MusicVerse
+# MusicVerse
 
 **Immersive 16D and 8D audio and remixes in one place, with smart search, genre filters, playlists and a queue.**
 
-[**Live demo → musicverse0007.web.app**](https://musicverse0007.web.app)
+[**Live webapp → musicverse0007.web.app**](https://musicverse0007.web.app)
 
 ![HTML5](https://img.shields.io/badge/HTML5-E34F26?logo=html5&logoColor=white)
 ![CSS3](https://img.shields.io/badge/CSS3-1572B6?logo=css3&logoColor=white)
@@ -19,7 +19,7 @@
 
 ## About
 
-**Into The MusicVerse** is a single-page web music player built with plain HTML, CSS and JavaScript, with no frameworks and no build step. It is a home for 16D and 8D audio: browse songs as cards, search and filter by genre, queue tracks, build playlists, and keep everything synced to your account on any device.
+**MusicVerse** is a single-page web music player built with plain HTML, CSS and JavaScript, with no frameworks and no build step. It is a home for 16D and 8D audio: browse songs as cards, search and filter by genre, queue tracks, build playlists, and keep everything synced to your account on any device.
 
 The whole interface follows the song that is playing. The page background, the player, the menus and the pop-ups all take their colours from the current album art, and fall back to the logo's slate-blue palette when nothing is playing.
 
@@ -63,8 +63,9 @@ These are marketing names. The "D" does not mean real dimensions, and there is n
 
 ### Player
 - **Mini player** with shuffle, previous, play/pause, next, repeat (off, all, one), a volume pop-up and a seek bar.
+- **Next on the last song** restarts it. **Previous** goes back a song, or restarts the current one once it has played for a few seconds.
 - **Swipe gestures** on the mini player: left or right for next and previous, down to dismiss.
-- **Queue panel** with drag-and-drop reordering, remove, clear, "Add all", and an **Autoplay** switch that keeps similar songs coming when the queue ends.
+- **Queue panel** with drag-and-drop reordering, remove, clear, "Add all", and an **Autoplay** switch that keeps similar songs coming when the queue ends. With a genre or playlist chip selected, playing a card queues only that chip's songs, and "Add all" and Autoplay stay inside it too.
 - **Album art menu** on every card: *Shuffle play*, *Play next*, *Add to queue*, *Add to playlist*.
 - **Media keys and Bluetooth controls** through the Media Session API (play, pause, previous, next and seek, with artwork).
 - The **browser tab title** shows the song in the mini player (▶ playing, ⏸ paused).
@@ -72,7 +73,7 @@ These are marketing names. The "D" does not mean real dimensions, and there is n
 ### Library
 - **Playlists**: create, rename, delete, sort (Recent, Name, Most songs), add songs with a built-in search, and play or shuffle a whole playlist. Thumbnails show 1, 2, 3 or a 4-song collage of the album art.
 - **History** of played songs (last 500) with timestamps.
-- **Accounts** with Google or email and password. Playlists, history and recent searches are saved to your account and merged across devices.
+- **Accounts** with Google or email and password. Playlists, history, recent searches and listening activity are saved to your account and merged across devices.
 - Everything also works as a **guest**; data then stays in the browser's local storage.
 
 ### Look and feel
@@ -90,7 +91,7 @@ These are marketing names. The "D" does not mean real dimensions, and there is n
 | Audio | HTML5 `Audio`, Media Session API |
 | Colours | Canvas-based dominant colour extraction from album art |
 | Accounts and sync | Firebase Authentication (Google, email/password) and Cloud Firestore (`users/{uid}` and `popularity/songs`) |
-| Local data | `localStorage` for guests (`mv.playlists`, `mv.history`, `mv.searches`) |
+| Local data | `localStorage` (`mv.playlists`, `mv.history`, `mv.searches`, `mv.listen`, `mv.subscribed`), kept in the browser for guests and mirrored from your account when signed in |
 | Hosting | Firebase Hosting |
 
 ## Project structure
@@ -150,7 +151,7 @@ Then put the image and audio files next to `index.html`. Genre chips, search and
 | `MAX_PLAYLIST_CHIPS` | The most playlist chips shown at once. |
 | `PLAYLIST_BONUS` | A small head start so playlists appear before there is any listening activity. |
 | `BLEND_FULL_SECONDS` | How many seconds of your own listening before the ranking is fully yours. |
-| `NUDGES` | The small subscribe and sign-in reminders. Set `enabled: false` to turn one off. |
+| `NUDGES` | The small subscribe and sign-in reminders. Set `enabled: false` to turn one off. The subscribe pop-up never returns once someone taps **Subscribe** or **Already subscribed**, and that choice is saved to their account when signed in. |
 | `ABOUT` | Text and links shown in the About dialog (YouTube, Instagram, GitHub, LinkedIn). |
 | `LOGO_BG` / `LOGO_TINT` | Colours used when no song is playing. Change them if you change the logo. |
 

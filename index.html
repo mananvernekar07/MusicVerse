@@ -2906,14 +2906,18 @@
             audio.addEventListener("pause", refreshNowPlaying);
             audio.addEventListener("ended", () => {
                 if (repeatMode === "one") { lastLogged = null; audio.currentTime = 0; audio.play().catch(() => { }); return; }
-                // Autoplay ON: the queue continues; when it is over, "repeat all" loops it, otherwise a similar song is added.
-                // Autoplay OFF: the song just ends (the mini player stays, ready at the start of the song); only "repeat all" keeps going.
+                const keepGoing = autoplay || repeatMode === "all";
                 const nextInQueue = queue[queue.indexOf(p) + 1];
-                const next = autoplay
-                    ? (nextInQueue || (repeatMode === "all" ? queue[0] : null) || pickSimilar(p))
-                    : (repeatMode === "all" ? (nextInQueue || queue[0]) : null);
-                if (next) { next.playNow(); return; }
-                lastLogged = null; audio.currentTime = 0; audio.play().catch(() => { });
+                let next = null;
+                if (keepGoing) next = nextInQueue || wrapQueue(p);
+                if (next) {
+                    if (next === p) { lastLogged = null; audio.currentTime = 0; }   // one-song genre/playlist: play it again
+                    next.playNow();
+                    return;
+                }
+                // Autoplay off (and repeat not "all"): stop here, ready at the start of the song
+                lastLogged = null;
+                audio.currentTime = 0;
             });
 
             // Clicking a card (or pressing Enter/Space on its album art) toggles playback
@@ -3068,7 +3072,29 @@
             const score = x => x.tags.filter(t => from.tags.includes(t)).length + Math.random() * 0.5;
             return pool.map(x => [score(x), x]).sort((a, b) => b[0] - a[0])[0][1];
         }
-
+        // The queue is over: build the next round and return the song to start with.
+        // Repeat all  -> loops the current queue.
+        // Otherwise   -> refills the queue from the genre / playlist it was started from.
+        // Shuffle on  -> the new round is reshuffled (and never starts with the song that just ended).
+        function wrapQueue(from) {
+            const base = repeatMode === "all" ? queue.slice() : scopeSongs(queueScope);
+            let list = base.length ? base : [from];
+            if (shuffle) {
+                unshuffled = list.slice();        // so turning shuffle off restores this order
+                list = list.slice();
+                for (let i = list.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [list[i], list[j]] = [list[j], list[i]];
+                }
+                if (list.length > 1 && list[0] === from) {
+                    const k = 1 + Math.floor(Math.random() * (list.length - 1));
+                    [list[0], list[k]] = [list[k], list[0]];
+                }
+            }
+            queue = list;
+            renderQueue();
+            return list[0];
+        }
         function restartCurrent() {
             lastLogged = null;
             current.audio.currentTime = 0;
@@ -3080,11 +3106,9 @@
             if (!current) return;
             if (repeatMode === "one") { restartCurrent(); return; }
             const next = queue[queue.indexOf(current) + 1]
-                || (repeatMode === "all" ? queue[0] : null)
-                || (autoplay ? pickSimilar(current) : null);
+                || ((autoplay || repeatMode === "all") ? wrapQueue(current) : null);
             if (next && next !== current) next.playNow();
-            else restartCurrent();   // nothing else to play: start this song over
-
+            else restartCurrent();
         }
 
         document.getElementById("miniPlay").addEventListener("click", () => current && current.toggle());
@@ -3991,7 +4015,11 @@
         histList.addEventListener("click", e => {
             const li = e.target.closest(".prow");
             const p = li && byKey.get(li.dataset.key);
-            if (p) { if (p === current) p.toggle(); else p.playNow(); }
+            if (!p) return;
+            lastLogged = null;                    // a restart counts as a new play
+            p.audio.currentTime = 0;
+            if (!p.audio.paused) logPlay(p);      // already playing: no "play" event fires, so log it here
+            p.playNow();
         });
 
         // Highlights the current song in the History / Playlist lists

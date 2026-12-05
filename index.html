@@ -2649,6 +2649,10 @@
         /* Genre chips and music cards are ranked by listening activity. After this many seconds of your own listening the
            ranking is fully yours; before that it leans on the server's popularity (new accounts, and when nobody is signed in). */
         const BLEND_FULL_SECONDS = 600;
+        /* The newest songs (the first ones in SONGS when NEWEST_AT_TOP is true) get a head start in the ranking.
+   The newest gets the full bonus, the next one less, and so on. Listening can overtake the head start. */
+        const NEW_SONGS_BOOSTED = 3;   // how many of the newest songs get a head start
+        const NEW_SONG_BONUS = 0.3;    // head start of the newest song (listening scores run from 0 to 1)
 
         /* Default colours per genre, used when a song has no `colors` */
         const GENRE_COLORS = {
@@ -2840,13 +2844,57 @@
             byKey.set(p.key, p);
 
             // Replace the fallback background with album art colours once they are read
-            extractColors(song.image).then(art => {
-                if (!art) return;
-                p.bg = bgCss(art[0], art[1]);
-                p.accent = art[0];
-                p.grad = art;
-                if (current === p) refreshNowPlaying();
-            });
+            function extractColors(src, fallback) {
+                return new Promise(resolve => {
+                    const img = new Image();
+                    img.crossOrigin = "anonymous";
+                    img.onload = () => {
+                        try {
+                            const S = 40, cv = document.createElement("canvas");
+                            cv.width = cv.height = S;
+                            const ctx = cv.getContext("2d", { willReadFrequently: true });
+                            ctx.drawImage(img, 0, 0, S, S);
+                            const d = ctx.getImageData(0, 0, S, S).data;
+                            const buckets = {};
+                            for (let i = 0; i < d.length; i += 4) {
+                                if (d[i + 3] < 128) continue;
+                                const r = d[i], g = d[i + 1], b = d[i + 2];
+                                const max = Math.max(r, g, b), min = Math.min(r, g, b);
+                                const sat = max ? (max - min) / max : 0;
+                                if (max < 40 || (min > 225) || sat < 0.12) continue;   // skip black, white and grey pixels
+                                const key = ((r >> 5) << 6) | ((g >> 5) << 3) | (b >> 5);
+                                const k = buckets[key] || (buckets[key] = { n: 0, r: 0, g: 0, b: 0, w: 0 });
+                                k.n++; k.r += r; k.g += g; k.b += b; k.w += sat * sat + 0.05;   // vivid colours win
+                            }
+                            const list = Object.values(buckets)
+                                .map(k => ({ c: [k.r / k.n, k.g / k.n, k.b / k.n], score: k.w }))
+                                .sort((x, y) => y.score - x.score);
+                            if (!list.length) return resolve(fallback ? [darken(hexToRgb(fallback[0])), darken(hexToRgb(fallback[1]))] : null);
+                            const first = list[0].c;
+                            const far = list.find(x => Math.hypot(x.c[0] - first[0], x.c[1] - first[1], x.c[2] - first[2]) > 70);
+                            const second = far ? far.c : first.map(v => v * 0.6);
+                            resolve([darken(first), darken(second)]);
+                        } catch (e) { resolve(fallback ? [darken(hexToRgb(fallback[0])), darken(hexToRgb(fallback[1]))] : null); }
+                    };
+                    img.onerror = () => resolve(fallback ? [darken(hexToRgb(fallback[0])), darken(hexToRgb(fallback[1]))] : null);
+                    img.src = src;
+                });
+            }
+
+            function hexToRgb(h) {
+                const n = parseInt(h.replace("#", ""), 16);
+                return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+            }
+
+            // Keeps colours from being too bright (washed out) or too dark (looks like nothing changed)
+            function darken(c) {
+                const luma = 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+                let f = 1;
+                if (luma > 120) f = 120 / luma;
+                else if (luma < 45 && luma > 0) f = 45 / luma;
+                const out = c.map(v => Math.min(255, Math.round(v * f)));
+                return `rgb(${out[0]}, ${out[1]}, ${out[2]})`;
+            }
 
             audio.volume = volume;
 
@@ -3513,6 +3561,14 @@
             const maxMine = Math.max(1, ...Object.values(mine)), maxPop = Math.max(1, ...Object.values(pop));
             rank = { song: {}, chip: {} };
             players.forEach(p => { rank.song[p.key] = w * mine[p.key] / maxMine + (1 - w) * pop[p.key] / maxPop; });
+            players.forEach(p => { rank.song[p.key] = w * mine[p.key] / maxMine + (1 - w) * pop[p.key] / maxPop; });
+
+            // Head start for the newest songs, based on their place in SONGS
+            const newestFirst = players.slice().sort((a, b) => a.id - b.id);
+            if (!NEWEST_AT_TOP) newestFirst.reverse();
+            newestFirst.slice(0, NEW_SONGS_BOOSTED).forEach((p, i) => {
+                rank.song[p.key] += NEW_SONG_BONUS * (1 - i / NEW_SONGS_BOOSTED);
+            });
 
             const gMine = {}, gPop = {}, plMine = {};   // genres and playlists: the listening of the songs inside them
             players.forEach(p => p.tags.forEach(t => { gMine[t] = (gMine[t] || 0) + mine[p.key]; gPop[t] = (gPop[t] || 0) + pop[p.key]; }));
@@ -3523,7 +3579,10 @@
             Object.keys(plMine).forEach(id => { rank.chip[id] = w * plMine[id] / maxChipMine; });   // playlists are personal: no popularity
         }
 
-        function rankedPlayers() {   // most listened first; songs with the same score keep their order in the SONGS list
+        /* How many of the newest songs are pinned to the very top (the first ones in SONGS if NEWEST_AT_TOP) */
+        const PIN_NEWEST = 1;
+
+        function rankedPlayers() {
             return players.slice().sort((a, b) => (rank.song[b.key] || 0) - (rank.song[a.key] || 0) || a.id - b.id);
         }
 
@@ -4401,6 +4460,14 @@
         /* ===== Search and category filter ===== */
         function filterSongs() {
             const q = searchInput.value.trim().toLowerCase();
+
+            // Searching while a genre or playlist chip is open: drop the chip and search all songs
+            if (q && activeCategory !== "All") {
+                activeCategory = "All";
+                chipsEl.querySelectorAll(".chip").forEach(c => c.classList.toggle("active", c.dataset.cat === "All"));
+                chipsEl.scrollTo({ left: 0, behavior: "smooth" });
+            }
+
             const cat = activeCategory.toLowerCase();
             const isPlaylistCat = activeCategory.startsWith("@pl:");   // a playlist chip: show the songs of that playlist
             const plObj = isPlaylistCat ? plById(activeCategory.slice(4)) : null;

@@ -2905,21 +2905,23 @@
             audio.addEventListener("play", () => { logPlay(p); current = p; refreshNowPlaying(); });
             audio.addEventListener("pause", refreshNowPlaying);
             audio.addEventListener("ended", () => {
+                console.log("ended", { autoplay, repeatMode, shuffle, queueScope });
                 if (repeatMode === "one") { lastLogged = null; audio.currentTime = 0; audio.play().catch(() => { }); return; }
                 const keepGoing = autoplay || repeatMode === "all";
                 const nextInQueue = queue[queue.indexOf(p) + 1];
                 let next = null;
                 if (keepGoing) next = nextInQueue || wrapQueue(p);
                 if (next) {
-                    if (next === p) { lastLogged = null; audio.currentTime = 0; }   // one-song genre/playlist: play it again
+                    if (next === p) { lastLogged = null; audio.currentTime = 0; }
                     next.playNow();
                     return;
                 }
-                // Autoplay off (and repeat not "all"): stop here, ready at the start of the song
+                // Stop: rewind and make sure nothing keeps playing
                 lastLogged = null;
+                audio.pause();
                 audio.currentTime = 0;
+                refreshNowPlaying();
             });
-
             // Clicking a card (or pressing Enter/Space on its album art) toggles playback
             function toggle() {
                 players.forEach(o => { if (o !== p) resetPlayer(o); });
@@ -2936,7 +2938,9 @@
                 audio.play().catch(() => { });
             };
             function cardPlay() {
-                if (audio.paused && p !== current) applyScope(p);   // resuming the current song never rebuilds the queue
+                const rebuilt = applyScope(p);
+                // The song is already playing and only the queue's source changed: keep it playing, don't pause
+                if (rebuilt && p === current && !audio.paused) return;
                 toggle();
             }
             // Hamburger on the album art: shuffle play, play next, add to queue, add to playlist
@@ -3041,6 +3045,13 @@
         // The songs a category contains, in the order the cards are ranked (a playlist keeps its own order)
         function scopeSongs(scope) {
             if (scope === "All") return rankedPlayers();
+            if (scope.startsWith("@q:")) {                       // search results, same matching as filterSongs
+                const q = scope.slice(3);
+                return rankedPlayers().filter(x =>
+                    x.title.toLowerCase().includes(q) ||
+                    x.artist.toLowerCase().includes(q) ||
+                    x.tags.join("|").toLowerCase().includes(q));
+            }
             if (scope.startsWith("@pl:")) {
                 const pl = playlists.find(x => x.id === scope.slice(4));
                 return pl ? pl.songs.map(k => byKey.get(k)).filter(Boolean) : rankedPlayers();
@@ -3048,11 +3059,15 @@
             const c = scope.toLowerCase();
             return rankedPlayers().filter(x => x.tags.some(t => t.toLowerCase() === c));
         }
+        // What the cards on screen currently come from: the search text if there is one, otherwise the open chip
+        function activeScope() {
+            const q = searchInput.value.trim().toLowerCase();
+            return q ? "@q:" + q : activeCategory;
+        }
 
         // Playing a card while a different chip is selected rebuilds the queue from that chip's songs
         function applyScope(p) {
-            const scope = activeCategory;
-            if (scope === queueScope && queue.includes(p)) return;
+            const scope = activeScope();   // was: activeCategory            if (scope === queueScope && queue.includes(p)) return false;   // queue already matches this genre/playlist
             const wasShuffle = shuffle;
             if (wasShuffle) setShuffle(false);
             queueScope = scope;
@@ -3060,6 +3075,7 @@
             if (!queue.includes(p)) queue.push(p);
             renderQueue();
             if (wasShuffle) { current = p; setShuffle(true); }
+            return true;
         }
         // Autoplay: when the queue is over, pick a song that shares genres with the last one and was not played a moment ago
         function pickSimilar(from) {

@@ -650,7 +650,8 @@
             opacity: 0;
             transform: scale(.8);
             transition: opacity .25s ease, transform .25s ease;
-            pointer-events: none;
+            pointer-events: auto;
+            cursor: pointer;
         }
 
         .card.current .art-badge {
@@ -2937,10 +2938,19 @@
                 ensureInQueue(p);
                 audio.play().catch(() => { });
             };
-            function cardPlay() {
-                const rebuilt = applyScope(p);
-                // The song is already playing and only the queue's source changed: keep it playing, don't pause
-                if (rebuilt && p === current && !audio.paused) return;
+            // Card click: always start this song from the beginning (and switch the queue to the open genre / playlist / search)
+            function restartNow() {
+                applyScope(p);
+                const wasPlaying = !audio.paused;
+                lastLogged = null;
+                audio.currentTime = 0;
+                p.playNow();
+                if (wasPlaying) logPlay(p);   // no "play" event fires when it was already playing, so log the restart here
+            }
+
+            // Badge / Enter / Space on the art: the only card controls that play and pause
+            function badgeToggle() {
+                if (p !== current) applyScope(p);
                 toggle();
             }
             // Hamburger on the album art: shuffle play, play next, add to queue, add to playlist
@@ -2973,9 +2983,13 @@
             // Clicking a tag, the song name or the artist searches for it; clicking anywhere else on the card toggles playback
             card.addEventListener("click", e => {
                 if (dragged || e.target.closest(".art-menu")) return;
+                if (e.target.closest(".art-badge")) { badgeToggle(); return; }
                 const link = e.target.closest(".tag, .song-title .mq, .artist .mq");
                 if (link) { searchFor(link.textContent.trim()); return; }
-                cardPlay();
+                restartNow();
+            });
+            art.addEventListener("keydown", e => {
+                if (e.key === "Enter" || e.key === " ") { e.preventDefault(); badgeToggle(); }
             });
             art.addEventListener("keydown", e => {
                 if (e.key === "Enter" || e.key === " ") { e.preventDefault(); cardPlay(); }

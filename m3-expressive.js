@@ -1,0 +1,253 @@
+/* ===== MusicVerse: Material 3 Expressive layer =====
+   - Dynamic colour: a tonal palette is built from the playing song's colour (logo blue when nothing plays)
+   - Expressive shapes: buttons, chips and the play button morph shape on press / state change
+   - Thick sliders with a vertical handle (seek + volume), springy motion, tonal surfaces */
+(function () {
+    "use strict";
+
+    var LOGO_SEED = "#305671";
+
+    /* ---------- fonts ---------- */
+    var link = document.createElement("link");
+    link.rel = "stylesheet";
+    link.href = "https://fonts.googleapis.com/css2?family=Roboto+Flex:wght@400;500;700;900&display=swap";
+    document.head.appendChild(link);
+
+    /* ---------- styles ---------- */
+    var roles = ["primary", "on-primary", "primary-container", "on-primary-container", "secondary-container",
+        "on-secondary-container", "tertiary", "surface", "container", "container-high", "container-highest",
+        "on-surface", "on-surface-variant", "outline", "track"];
+    var props = roles.map(function (r) {
+        return "@property --m-" + r + " { syntax: '<color>'; inherits: true; initial-value: #305671; }";
+    }).join("\n");
+
+    var css = props + `
+:root {
+    --spring: cubic-bezier(.34, 1.56, .64, 1);
+    --spring-soft: cubic-bezier(.22, 1.25, .36, 1);
+    --m-primary: #a6c8e6; --m-on-primary: #0b2638; --m-primary-container: #214a66; --m-on-primary-container: #d2e8ff;
+    --m-secondary-container: #2f3f4b; --m-on-secondary-container: #dbe6ef; --m-tertiary: #cdbbf0;
+    --m-surface: #101418; --m-container: #171c21; --m-container-high: #20262c; --m-container-highest: #2a313a;
+    --m-on-surface: #e6eaee; --m-on-surface-variant: #b9c2cb; --m-outline: #7f8993; --m-track: #3a4651;
+    transition: --m-primary .8s ease, --m-on-primary .8s ease, --m-primary-container .8s ease, --m-on-primary-container .8s ease,
+        --m-secondary-container .8s ease, --m-on-secondary-container .8s ease, --m-container .8s ease,
+        --m-container-high .8s ease, --m-container-highest .8s ease, --m-track .8s ease, --m-tertiary .8s ease;
+}
+body, button, input { font-family: "Roboto Flex", "Open Sans", system-ui, sans-serif; }
+.brand h1, .page-head h2, .landing-title { font-family: "Roboto Flex", "Open Sans", sans-serif; font-weight: 900; letter-spacing: -.02em; }
+.card h2 { font-weight: 700; letter-spacing: -.01em; }
+
+/* surfaces: tonal containers instead of glass tint */
+.glass, .mini, .queue, .vol-pop, .pop-menu, .shist, .toast, .nudge, .tip {
+    background-image: none !important;
+    background-color: color-mix(in srgb, var(--m-container-high) 92%, transparent) !important;
+    border-color: color-mix(in srgb, var(--m-outline) 30%, transparent);
+    color: var(--m-on-surface);
+}
+.topbar { background: color-mix(in srgb, var(--m-surface) 78%, transparent); }
+.mini { border-radius: 32px; background-color: color-mix(in srgb, var(--m-container-high) 94%, transparent) !important; }
+.queue { border-radius: 32px; }
+.modal-card { border-radius: 32px; background-color: var(--m-container-high) !important; }
+.pop-menu { border-radius: 22px; }
+.pm-item { border-radius: 14px; }
+.pm-item.on { background: var(--m-secondary-container); color: var(--m-on-secondary-container); }
+.toast, .nudge, .tip { border-radius: 18px; }
+.plist, .picker, .plcard { border-radius: 28px; }
+.pl-cover { border-radius: 20px; }
+
+/* search: pill search bar */
+.search input { height: 52px; border-radius: 999px; background: var(--m-container-highest); color: var(--m-on-surface); padding-left: 52px; transition: background .3s, border-radius .3s var(--spring); }
+.search input:focus { background: var(--m-container-high); border-color: var(--m-primary); }
+.icon-search, .search input::placeholder { color: var(--m-on-surface-variant); }
+
+/* chips: square-ish when off, full pill when selected (shape morph) */
+.chip { border-radius: 12px; background: var(--m-container-highest); color: var(--m-on-surface-variant); font-weight: 500; padding: 8px 16px;
+    transition: border-radius .35s var(--spring), background .3s, color .3s; }
+.chip:hover { background: color-mix(in srgb, var(--m-on-surface) 12%, var(--m-container-highest)); }
+.chip.active { border-radius: 999px; background: var(--m-primary-container); color: var(--m-on-primary-container); font-weight: 700; }
+
+/* buttons */
+.pill { border-radius: 999px; background: var(--m-secondary-container); color: var(--m-on-secondary-container); font-weight: 700;
+    transition: border-radius .3s var(--spring), background .25s, transform .3s var(--spring); }
+.pill:hover { background: color-mix(in srgb, var(--m-on-secondary-container) 12%, var(--m-secondary-container)); }
+.pill:active { border-radius: 14px; }
+.pill.primary { background: var(--m-primary); color: var(--m-on-primary); }
+.pill.primary:hover { background: color-mix(in srgb, var(--m-on-primary) 10%, var(--m-primary)); }
+.pill.danger { background: #b3261e; color: #fff; }
+.nav-toggle, .account-toggle, .search-toggle { background: var(--m-container-highest); color: var(--m-on-surface); transition: border-radius .35s var(--spring), background .25s; }
+.nav-toggle:hover, .account-toggle:hover, .search-toggle:hover { border-radius: 14px; background: var(--m-primary-container); }
+.account-toggle.signed-in { background: var(--m-primary); color: var(--m-on-primary); }
+
+/* cards */
+.card { border-radius: 32px; border: 0; }
+.card.current { box-shadow: 0 0 0 3px var(--m-primary), 0 16px 40px rgba(0, 0, 0, .5); }
+.art { border-radius: 24px; }
+.tag { border-radius: 10px; font-weight: 500; }
+.art-badge, .art-menu { border: 0; border-radius: 14px; transition: border-radius .4s var(--spring), opacity .25s, transform .3s var(--spring); }
+.card.playing .art-badge { border-radius: 50%; }
+.art-menu:hover { border-radius: 50%; }
+
+/* mini player */
+.mini-art { border-radius: 14px; }
+.mini-controls button { border-radius: 50%; color: var(--m-on-surface); transition: border-radius .35s var(--spring), background .2s; }
+.mini-controls button:hover { background: color-mix(in srgb, var(--m-on-surface) 12%, transparent); }
+.mini-controls .mini-play { width: 44px; height: 44px; background: var(--m-primary); color: var(--m-on-primary); }
+.mini.playing .mini-play { border-radius: 16px; }
+.mini-shuffle[aria-pressed="true"], .mini-repeat[data-mode="all"], .mini-repeat[data-mode="one"] {
+    background: var(--m-secondary-container); color: var(--m-on-secondary-container); border-radius: 12px; }
+.mini-time, .mini-artist, .q-artist, .pr-sub { color: var(--m-on-surface-variant); }
+
+/* sliders: thick track + vertical handle with a gap */
+.progress, .vol-slider { border-radius: 999px; }
+.mini-progress { height: 12px; }
+.vol-pop .vol-slider { height: 16px; }
+.mini-progress::-webkit-slider-thumb, .vol-pop .vol-slider::-webkit-slider-thumb {
+    width: 5px; height: 28px; margin-top: -8px; border-radius: 3px; background: var(--m-primary);
+    box-shadow: 0 0 0 4px var(--m-container-high); transition: width .2s var(--spring); }
+.vol-pop .vol-slider::-webkit-slider-thumb { height: 32px; margin-top: -8px; }
+.mini-progress::-moz-range-thumb, .vol-pop .vol-slider::-moz-range-thumb {
+    width: 5px; height: 28px; border-radius: 3px; background: var(--m-primary); border: 0; box-shadow: 0 0 0 4px var(--m-container-high); }
+.mini-progress:active::-webkit-slider-thumb, .vol-slider:active::-webkit-slider-thumb { width: 3px; }
+.vol-pop { border-radius: 28px; }
+
+/* queue */
+.q-item { border-radius: 20px; }
+.q-item.current { background: var(--m-primary-container); color: var(--m-on-primary-container); }
+.q-item.current .q-artist { color: var(--m-on-primary-container); opacity: .8; }
+.q-art, .pr-art { border-radius: 14px; }
+.q-item.dragging { background: var(--m-container-highest); }
+.q-switch { width: 34px; height: 20px; background: var(--m-container-highest); box-shadow: inset 0 0 0 2px var(--m-outline); }
+.q-switch::after { top: 4px; left: 4px; width: 12px; height: 12px; background: var(--m-outline); transition: transform .3s var(--spring), width .2s, height .2s; }
+.q-auto[aria-checked="true"] .q-switch { background: var(--m-primary); box-shadow: none; }
+.q-auto[aria-checked="true"] .q-switch::after { background: var(--m-on-primary); width: 14px; height: 14px; top: 3px; transform: translateX(14px); }
+.q-text { background: var(--m-secondary-container); color: var(--m-on-secondary-container); }
+.prow { border-radius: 20px; }
+.prow.current { background: var(--m-primary-container); color: var(--m-on-primary-container); }
+
+/* text fields */
+.field { border-radius: 16px; background: var(--m-container-highest); color: var(--m-on-surface); }
+.field:focus { border-color: var(--m-primary); }
+.pick-row { border-radius: 16px; background: var(--m-container-highest); color: var(--m-on-surface); }
+
+/* pop-ups (subscribe / sign in / suggest a song): bottom-right on big displays */
+@media (min-width: 1101px) {
+    .nudges { left: auto; right: max(16px, env(safe-area-inset-right)); }
+    .nudge { transform: translateX(16px); }
+}
+
+/* wavy seekbar: a canvas draws the wave, the real slider sits on top with a transparent track */
+.wave-wrap { position: relative; flex: 1; min-width: 0; height: 24px; }
+.wave-wrap canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.wave-wrap .mini-progress { position: absolute; inset: 0; width: 100%; height: 24px; margin: 0; background: transparent !important; }
+.wave-wrap .mini-progress::-webkit-slider-thumb { margin-top: -2px; }
+
+:focus-visible { outline-color: var(--m-primary); }
+@media (prefers-reduced-motion: reduce) { :root { transition: none; } }`;
+    var style = document.createElement("style");
+    style.id = "m3-expressive";
+    style.textContent = css;
+    document.head.appendChild(style);
+
+    /* ---------- dynamic colour: tonal palette from a seed colour ---------- */
+    function parse(c) {
+        var m = String(c).match(/rgba?\(\s*(\d+)[ ,]+(\d+)[ ,]+(\d+)/);
+        if (m) return [+m[1], +m[2], +m[3]];
+        var n = parseInt(String(c).replace("#", ""), 16);
+        return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+    }
+    function toHsl(rgb) {
+        var r = rgb[0] / 255, g = rgb[1] / 255, b = rgb[2] / 255;
+        var max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min, h = 0;
+        var l = (max + min) / 2, s = d ? d / (1 - Math.abs(2 * l - 1)) : 0;
+        if (d) {
+            if (max === r) h = ((g - b) / d) % 6; else if (max === g) h = (b - r) / d + 2; else h = (r - g) / d + 4;
+            h *= 60; if (h < 0) h += 360;
+        }
+        return [h, s];
+    }
+    function hsl(h, s, l) { return "hsl(" + Math.round(h % 360) + " " + Math.round(s * 100) + "% " + Math.round(l * 100) + "%)"; }
+
+    function applyM3() {
+        var seed = (typeof current !== "undefined" && current && current.grad) ? current.grad[0] : LOGO_SEED;
+        var hs = toHsl(parse(seed)), h = hs[0], s = Math.max(.18, Math.min(.8, hs[1]));
+        var v = {
+            "primary": hsl(h, s, .78), "on-primary": hsl(h, s * .8, .16),
+            "primary-container": hsl(h, s * .75, .30), "on-primary-container": hsl(h, .9, .9),
+            "secondary-container": hsl(h, Math.min(s, .3), .27), "on-secondary-container": hsl(h, .3, .9),
+            "tertiary": hsl(h + 60, Math.min(s, .5), .78),
+            "surface": hsl(h, .2, .08), "container": hsl(h, .2, .11), "container-high": hsl(h, .2, .15),
+            "container-highest": hsl(h, .18, .2), "on-surface": hsl(h, .12, .91),
+            "on-surface-variant": hsl(h, .1, .76), "outline": hsl(h, .08, .56), "track": hsl(h, .2, .32)
+        };
+        var root = document.documentElement.style;
+        Object.keys(v).forEach(function (k) { root.setProperty("--m-" + k, v[k]); });
+    }
+
+    /* hook into the player: recolour whenever the current song changes */
+    if (typeof refreshNowPlaying === "function") {
+        var original = refreshNowPlaying;
+        refreshNowPlaying = function () { original.apply(this, arguments); applyM3(); };
+    }
+
+    /* sliders: filled part uses the tonal primary, track uses the tonal track */
+    if (typeof fill === "function") {
+        fill = function (input, pct) {
+            input.style.background = "linear-gradient(90deg, var(--m-primary) " + pct + "%, var(--m-track) " + pct + "%)";
+        };
+        if (typeof miniVolume !== "undefined") fill(miniVolume, miniVolume.value * 100);
+        if (typeof syncMiniProgress === "function") syncMiniProgress();
+    }
+
+    /* ---------- wavy seekbar (Pixel style): wave while playing, flattens when paused ---------- */
+    (function wavySeekbar() {
+        if (typeof miniProgress === "undefined" || typeof mini === "undefined") return;
+        var wrap = document.createElement("div");
+        wrap.className = "wave-wrap";
+        var cv = document.createElement("canvas");
+        miniProgress.parentNode.insertBefore(wrap, miniProgress);
+        wrap.appendChild(cv);
+        wrap.appendChild(miniProgress);
+        var ctx = cv.getContext("2d");
+        var WAVE = 20, AMP = 3, STROKE = 4, GAP = 7;   // wavelength, height, line thickness, space around the handle (px)
+        var amp = 0, phase = 0, last = 0, lastKey = "";
+        var calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+        function frame(t) {
+            requestAnimationFrame(frame);
+            var w = wrap.clientWidth, h = wrap.clientHeight;
+            if (!w || document.hidden) return;
+            var dt = Math.min(50, t - last) / 1000; last = t;
+            var playing = mini.classList.contains("playing") && !calm.matches;
+            amp += ((playing ? AMP : 0) - amp) * Math.min(1, dt * 6);   // eases between wavy and flat
+            if (playing) phase += dt * 6;
+            var p = (+miniProgress.value || 0) / 100;
+            var cs = getComputedStyle(document.documentElement);
+            var on = cs.getPropertyValue("--m-primary"), off = cs.getPropertyValue("--m-track");
+            var key = [w, p.toFixed(4), amp.toFixed(2), phase.toFixed(2), on, off].join("|");
+            if (key === lastKey) return;
+            lastKey = key;
+            var dpr = window.devicePixelRatio || 1;
+            if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            ctx.clearRect(0, 0, w, h);
+            ctx.lineCap = "round"; ctx.lineWidth = STROKE;
+            var mid = h / 2, x = Math.max(STROKE / 2, p * w);
+            // played part: sine wave
+            ctx.strokeStyle = on; ctx.beginPath();
+            var end = Math.max(STROKE / 2, x - GAP);
+            for (var i = STROKE / 2; i <= end; i += 1) {
+                var y = mid + amp * Math.sin((i / WAVE) * Math.PI * 2 - phase);
+                if (i === STROKE / 2) ctx.moveTo(i, y); else ctx.lineTo(i, y);
+            }
+            ctx.stroke();
+            // remaining part: straight line
+            if (x + GAP < w - STROKE / 2) {
+                ctx.strokeStyle = off; ctx.beginPath();
+                ctx.moveTo(x + GAP, mid); ctx.lineTo(w - STROKE / 2, mid); ctx.stroke();
+            }
+        }
+        requestAnimationFrame(frame);
+    })();
+
+    applyM3();
+})();

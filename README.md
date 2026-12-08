@@ -68,7 +68,7 @@ These are marketing names. The "D" does not mean real dimensions, and there is n
 - **Queue panel** with drag-and-drop reordering, remove, clear, "Add all", and an **Autoplay** switch that keeps similar songs coming when the queue ends. With a genre or playlist chip selected, playing a card queues only that chip's songs, and "Add all" and Autoplay stay inside it too.
 - **Album art menu** on every card: *Shuffle play*, *Play next*, *Add to queue*, *Add to playlist*.
 - **Media keys and Bluetooth controls** through the Media Session API (play, pause, previous, next and seek, with artwork).
-- The **browser tab title** shows the song in the mini player (▶ playing, ⏸ paused).
+- The **browser tab title** shows the song in the mini player (▶song playing).
 
 ### Library
 - **Playlists**: create, rename, delete, sort (Recent, Name, Most songs), add songs with a built-in search, and play or shuffle a whole playlist. Thumbnails show 1, 2, 3 or a 4-song collage of the album art.

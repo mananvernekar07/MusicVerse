@@ -2958,7 +2958,8 @@
                 { label: "Shuffle play", icon: ICONS.shuffle, onClick: () => shufflePlay(p) },
                 { label: "Play next", icon: ICONS.next, onClick: () => playNext(p) },
                 { label: "Add to queue", icon: ICONS.queueAdd, onClick: () => addToQueue(p) },
-                { label: "Add to playlist", icon: ICONS.plus, onClick: () => openAddToPlaylist(p) }
+                { label: "Add to playlist", icon: ICONS.plus, onClick: () => openAddToPlaylist(p) },
+                { label: "Share", icon: ICONS.share, onClick: () => shareSong(p) }
             ], p));   // the menu takes this song's album art colours
             // Tags: drag sideways with a mouse (touch screens just swipe); a drag must not toggle playback or trigger a search
             let dragged = false;
@@ -3591,7 +3592,8 @@
             queueAdd: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-1 9h-4v4h-2v-4H9V9h4V5h2v4h4v2z"/></svg>`,
             plus: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 6h12v2H3zM3 11h12v2H3zM3 16h8v2H3zM17 11h2v3h3v2h-3v3h-2v-3h-3v-2h3z"/></svg>`,
             history: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 3a9 9 0 0 0-9 9H1l3.9 3.9L9 12H6a7 7 0 1 1 2.05 4.95l-1.42 1.42A9 9 0 1 0 13 3zm-1 5v5l4.3 2.5.75-1.23-3.55-2.1V8z"/></svg>`,
-            playlist: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M15 6H3v2h12V6zm0 4H3v2h12v-2zM3 16h8v-2H3v2zM17 6v8.18c-.31-.11-.65-.18-1-.18-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3V8h3V6h-5z"/></svg>`
+            playlist: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M15 6H3v2h12V6zm0 4H3v2h12v-2zM3 16h8v-2H3v2zM17 6v8.18c-.31-.11-.65-.18-1-.18-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3V8h3V6h-5z"/></svg>`,
+            share: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11A2.99 2.99 0 1 0 15 5c0 .24.04.47.09.7L8.04 9.81A3 3 0 1 0 6 15c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65A2.92 2.92 0 1 0 18 16.08z"/></svg>`
         };
 
         /* ===== Listening activity: it decides the order of the genre chips and of the music cards =====
@@ -4269,6 +4271,16 @@
                 title: "Save your playlists",
                 text: "Sign in to keep your playlists and history on any device.",
                 button: "Sign in"
+            },
+            suggest: {
+                enabled: true,
+                afterSeconds: 90,            // first time, 90 s after the page opens
+                autoCloseSeconds: 10,
+                repeatHours: 1,              // shows again after 1 hour
+                title: "Want a song added?",
+                text: "For song suggestions, DM us on Instagram.",
+                button: "Open Instagram",
+                link: "Instagram"            // the label of a link in ABOUT above
             }
         };
 
@@ -4316,7 +4328,11 @@
             if (players.some(p => !p.audio.paused)) listenSeconds++;
             if (nudgeBox.children.length || !modalEl.hidden || document.hidden) return;   // one at a time, never over a dialog
             const sg = NUDGES.signin, sb = NUDGES.subscribe;
-
+            const sj = NUDGES.suggest;
+            const ig = ABOUT.links.find(l => l.label === sj.link);
+            if (!nudgeBox.children.length && ig && siteSeconds >= sj.afterSeconds && nudgeDue("suggest", sj)) {
+                showNudge("suggest", sj, () => window.open(ig.url, "_blank", "noopener,noreferrer"));
+            }
             if (cloud && !cloudUser && listenSeconds >= sg.afterListeningSeconds && nudgeDue("signin", sg)) {
                 showNudge("signin", sg, () => openSignIn("in"));
                 return;
@@ -4455,6 +4471,53 @@
             };
             el.addEventListener("animationend", done);
         }, true);
+
+        /* ===== Share: link that opens a song directly (e.g. https://musicverse0007.web.app/?song=tukehdetoh16d.mp3) ===== */
+        function shareUrl(p) { return location.origin + location.pathname + "?song=" + encodeURIComponent(p.key); }
+
+        async function shareSong(p) {
+            const url = shareUrl(p);
+            // phones: native share sheet; computers: copy the link
+            if (navigator.share && matchMedia("(pointer: coarse)").matches) {
+                try { await navigator.share({ title: p.title, text: `Listen to "${p.title}" on MusicVerse`, url }); return; }
+                catch (e) { if (e && e.name === "AbortError") return; }
+            }
+            try { await navigator.clipboard.writeText(url); toast("Link copied", p); }
+            catch (e) {
+                const ta = document.createElement("textarea");
+                ta.value = url; ta.style.cssText = "position:fixed;opacity:0";
+                document.body.appendChild(ta); ta.select();
+                let ok = false; try { ok = document.execCommand("copy"); } catch (err) { }
+                ta.remove();
+                toast(ok ? "Link copied" : url, p);
+            }
+        }
+
+        // Opens a shared song: waits for the landing page to close (its button click also allows audio to start), then plays it
+        (function openSharedSong() {
+            let key = null;
+            try { key = new URLSearchParams(location.search).get("song"); } catch (e) { }
+            if (!key) return;
+            try { history.replaceState(null, "", location.pathname + location.hash); } catch (e) { }   // refreshing will not replay it
+            const timer = setInterval(() => {
+                const landing = document.getElementById("landing");
+                if (landing && !landing.hidden) return;
+                clearInterval(timer);
+                const p = byKey.get(key);
+                if (!p) { toast("That song link doesn't match any song."); return; }
+                if (view !== "home") showView("home");
+                activeCategory = "All";
+                chipsEl.querySelectorAll(".chip").forEach(c => c.classList.toggle("active", c.dataset.cat === "All"));
+                searchInput.value = "";
+                filterSongs();
+                applyScope(p);
+                players.forEach(o => { if (o !== p) resetPlayer(o); });
+                ensureInQueue(p);
+                lastLogged = null;
+                p.card.scrollIntoView({ behavior: "smooth", block: "center" });
+                p.audio.play().catch(() => toast("Tap the song to play it", p));   // blocked by the browser: the card is shown instead
+            }, 300);
+        })();
 
         /* ===== Build the page ===== */
         function renderCards() {

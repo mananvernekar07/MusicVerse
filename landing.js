@@ -5,9 +5,9 @@
     /* ---------- content (update here) ---------- */
     var CONTENT = {
         title: "MusicVerse",
-        text: "Immersive 16D and 8D audio and remixes in one place, with smart search, genre filters, playlists and a queue.",
+        text: "Your favourite Indian indie, pop and fusion tracks, reimagined in 16D and 8D audio that moves around you.",
         text2: "Put on your headphones, pick a song and press play.",
-        features: ["16D & 8D audio", "Smart search", "Genre filters", "Playlists"],
+        features: ["16D & 8D audio", "Smart search", "Playlists & queue", "Share with a link"],
         signIn: "Sign in",
         guest: "Listen as guest",
         note: "No account needed to listen. Sign in to keep your playlists, history and searches on every device."

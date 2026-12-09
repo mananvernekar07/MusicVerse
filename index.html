@@ -3149,13 +3149,10 @@
             if (e.target.closest("#qAddAll")) { scopeSongs(queueScope).forEach(p => { if (!queue.includes(p)) queue.push(p); }); renderQueue(); return; } const li = e.target.closest(".q-item");
             if (!li || e.target.closest(".q-handle")) return;
             const p = players[+li.dataset.id];
-            const act = e.target.closest(".q-act");
-            if (act) {
-                if (act.dataset.act === "remove" && p !== current) queue.splice(queue.indexOf(p), 1);
-                else if (act.dataset.act === "add") queue.push(p);
-                renderQueue();
-                return;
-            }
+            // a row under "Not in queue": tapping the name, the art or the + adds it
+            if (li.classList.contains("out")) { queue.push(p); renderQueue(); toast(`Added "${p.title}" to the queue`, p); return; }
+            // the × on a queued row removes it (the playing song stays)
+            if (e.target.closest(".q-act")) { if (p !== current) queue.splice(queue.indexOf(p), 1); renderQueue(); return; }
             if (p === current) p.toggle(); else p.playNow();   // the current song pauses/resumes, any other starts
         });
 

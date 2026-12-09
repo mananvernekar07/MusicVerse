@@ -1,11 +1,38 @@
-# 🎧 MusicVerse
+<div align="center">
+
+<img src="logo.png" alt="MusicVerse logo" width="140">
+
+# MusicVerse
 
 **Immersive 16D and 8D audio and remixes in one place.**
-Smart search, genre filters, playlists, an editable queue and colours that follow the album art.
+Now in **v1.3.0** with a full **Material 3 Expressive** look: colours that adapt to the song you're playing, shape-morphing buttons, a wavy seekbar, YouTube-style keyboard shortcuts and album-art previews when you share a song link.
 
-🔗 **Live:** [musicverse0007.web.app](https://musicverse0007.web.app/)
+[![Live](https://img.shields.io/badge/Live-musicverse0007.web.app-305671?style=for-the-badge)](https://musicverse0007.web.app/)
+[![Release](https://img.shields.io/github/v/release/mananvernekar07/MusicVerse?style=for-the-badge)](https://github.com/mananvernekar07/MusicVerse/releases)
 
-> Put on your headphones, pick a song and press play.
+*Put on your headphones, pick a song and press play.*
+
+</div>
+
+---
+
+## 📸 Screenshots
+
+<div align="center">
+
+| Home | Now playing |
+|:---:|:---:|
+| <img src="screenshots/home.png" alt="Home with song cards and genre chips" width="420"> | <img src="screenshots/mini-player.png" alt="Mini player with wavy seekbar" width="420"> |
+
+| Queue | Playlists |
+|:---:|:---:|
+| <img src="screenshots/queue.png" alt="Editable queue" width="420"> | <img src="screenshots/playlists.png" alt="Playlists page" width="420"> |
+
+| Landing | Mobile |
+|:---:|:---:|
+| <img src="screenshots/landing.png" alt="Landing screen" width="420"> | <img src="screenshots/mobile.png" alt="Mobile layout" width="200"> |
+
+</div>
 
 ---
 

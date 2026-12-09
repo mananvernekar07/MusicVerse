@@ -191,10 +191,14 @@ body { color: var(--m-on-surface); }
 
 /* ---- wavy border frames: drawn outside the playing music card and the landing card ---- */
 .card { position: relative; overflow: visible; }   /* visible so the wave can sit outside the card; the album art clips itself */
-.border-wave { position: absolute; pointer-events: none; z-index: 4; }
+.border-wave { position: absolute; left: 0; top: 0; width: 0; height: 0; display: none; pointer-events: none; z-index: 4; }
+.card.current .border-wave, .landing-card .border-wave { display: block; }
 .card .border-wave { opacity: 0; transition: opacity .3s ease; }
 .card.current .border-wave { opacity: 1; }
 .landing-card > canvas.border-wave { grid-column: auto; grid-row: auto; }   /* in the landscape grid layout, measure from the whole card */
+html, body { overflow-x: hidden; overflow-x: clip; }
+.landing { overflow: visible; }
+.landing-backdrop { inset: -100vmax; }
 
 :focus-visible { outline-color: var(--m-primary); }
 /* no square flash: pills keep their shape when pressed, and hover shape changes only happen with a real mouse */
@@ -315,7 +319,7 @@ body { color: var(--m-on-surface); }
         requestAnimationFrame(frame);
     })();
 
-        /* ---------- wavy border: a complete wavy loop OUTSIDE the playing music card and the landing card ---------- */
+    /* ---------- wavy border: a complete wavy loop OUTSIDE the playing music card and the landing card ---------- */
     (function borderWaves() {
         var calm = window.matchMedia("(prefers-reduced-motion: reduce)");
 

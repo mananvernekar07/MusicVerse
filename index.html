@@ -2568,7 +2568,7 @@
              tags: ["Hip-Hop", "Trap"], colors: ["#5b4a1e", "#3d3114"] }, */
         const SONGS = [
             {
-                title: "IDGAF 8D🎧(vr.MusicVerse)",
+                title: "IDGAF 8D🎧 (vr.MusicVerse)",
                 artist: "MusicVerse, BoyWithUke, blackbear",
                 image: "idgaf8d_musicverse.jpg",
                 audio: "idgaf8d_musicverse.mp3",
@@ -4369,6 +4369,7 @@
         const BRAND_PARTS = ".brand .logo-wrap, .brand .brand-main";   // the logo and the heading bounce on their own
         document.addEventListener("click", e => {
             if (!e.target.closest) return;
+            if (e.target.closest(".card-wave")) return;
             const brandPart = e.target.closest(BRAND_PARTS);
             // inside the brand link: bounce only the part that was clicked (nothing if the click was in the gap between them)
             const el = brandPart || (e.target.closest(".brand") ? null : e.target.closest(BOUNCE_SEL));

@@ -80,8 +80,7 @@ body, button, input { font-family: "Roboto Flex", "Open Sans", system-ui, sans-s
 
 /* cards */
 .card { border-radius: 32px; border: 0; }
-.card.current { box-shadow: 0 0 0 3px var(--m-primary), 0 16px 40px rgba(0, 0, 0, .5); }
-.art { border-radius: 24px; }
+.card.current { box-shadow: 0 16px 40px rgba(0, 0, 0, .5); }.art { border-radius: 24px; }
 .tag { border-radius: 10px; font-weight: 500; }
 .art-badge, .art-menu { border: 0; border-radius: 14px; transition: border-radius .4s var(--spring), opacity .25s, transform .3s var(--spring); }
 .card.playing .art-badge { border-radius: 50%; }
@@ -189,6 +188,13 @@ body { color: var(--m-on-surface); }
 .link-btn { color: var(--m-primary); }
 .nudge-x, .sh-x, .q-icon, .q-act, .q-handle { color: var(--m-on-surface-variant); }
 .sh-clear { background: var(--m-secondary-container); color: var(--m-on-secondary-container); }
+
+/* ---- wavy border frames: drawn outside the playing music card and the landing card ---- */
+.card { position: relative; overflow: visible; }   /* visible so the wave can sit outside the card; the album art clips itself */
+.border-wave { position: absolute; pointer-events: none; z-index: 4; }
+.card .border-wave { opacity: 0; transition: opacity .3s ease; }
+.card.current .border-wave { opacity: 1; }
+.landing-card > canvas.border-wave { grid-column: auto; grid-row: auto; }   /* in the landscape grid layout, measure from the whole card */
 
 :focus-visible { outline-color: var(--m-primary); }
 /* no square flash: pills keep their shape when pressed, and hover shape changes only happen with a real mouse */
@@ -305,6 +311,126 @@ body { color: var(--m-on-surface); }
                 ctx.strokeStyle = off; ctx.beginPath();
                 ctx.moveTo(x + GAP, mid); ctx.lineTo(w - STROKE / 2, mid); ctx.stroke();
             }
+        }
+        requestAnimationFrame(frame);
+    })();
+
+        /* ---------- wavy border: a complete wavy loop OUTSIDE the playing music card and the landing card ---------- */
+    (function borderWaves() {
+        var calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+        // points of a rounded-rectangle outline, clockwise from the top centre, each with its outward normal
+        function outline(w, h, cardR, inset) {
+            var W = w - 2 * inset, H = h - 2 * inset;
+            var r = Math.max(4, Math.min(cardR - inset, W / 2 - 1, H / 2 - 1));
+            var pts = [], s = 0, step = 2;
+            function add(x, y, nx, ny) { pts.push({ x: x + inset, y: y + inset, nx: nx, ny: ny, s: s }); }
+            function line(x1, y1, x2, y2, nx, ny) {
+                var len = Math.hypot(x2 - x1, y2 - y1), n = Math.max(1, Math.round(len / step));
+                for (var i = 0; i < n; i++) { add(x1 + (x2 - x1) * i / n, y1 + (y2 - y1) * i / n, nx, ny); s += len / n; }
+            }
+            function arc(cx, cy, a0) {
+                var len = Math.PI * r / 2, n = Math.max(2, Math.round(len / step));
+                for (var i = 0; i < n; i++) {
+                    var a = a0 + (Math.PI / 2) * i / n;
+                    add(cx + r * Math.cos(a), cy + r * Math.sin(a), Math.cos(a), Math.sin(a)); s += len / n;
+                }
+            }
+            line(W / 2, 0, W - r, 0, 0, -1);
+            arc(W - r, r, -Math.PI / 2);
+            line(W, r, W, H - r, 1, 0);
+            arc(W - r, H - r, 0);
+            line(W - r, H, r, H, 0, 1);
+            arc(r, H - r, Math.PI / 2);
+            line(0, H - r, 0, r, -1, 0);
+            arc(r, r, Math.PI);
+            line(r, 0, W / 2, 0, 0, -1);
+            return { pts: pts, len: s };
+        }
+
+        // avail() = how many pixels of free space there are around the card (the grid gap, or the landing padding)
+        function makeItem(el, avail) {
+            var cv = document.createElement("canvas");
+            cv.className = "border-wave"; cv.setAttribute("aria-hidden", "true");
+            el.appendChild(cv);
+            return { el: el, cv: cv, ctx: cv.getContext("2d"), avail: avail, geo: null, look: null, geoKey: "", key: "" };
+        }
+
+        // The canvas is bigger than the card by P on every side. The wave runs "space" px outside the card edge, and the
+        // thickness, wave height and spacing scale with the card's width. P is kept inside the gap so the wave never touches a neighbour.
+        function geometry(it) {
+            var w = it.el.clientWidth, h = it.el.clientHeight;
+            if (!w || !h) return false;
+            var cardR = parseFloat(getComputedStyle(it.el).borderTopLeftRadius) || 24;
+            var avail = it.avail();
+            var k = [w, h, cardR, avail].join("|");
+            if (k !== it.geoKey) {
+                var stroke = Math.min(5, Math.max(3, Math.round(w / 110)));
+                var amp = stroke * 0.55, half = stroke / 2 + amp + 1;
+                var space = Math.max(2, Math.min(Math.max(4, Math.round(stroke * 1.5)), avail - 2 - half));
+                var P = Math.ceil(space + half), cw = w + 2 * P, ch = h + 2 * P;
+                var geo = outline(cw, ch, cardR + P, P - space);
+                var count = Math.max(8, Math.round(geo.len / Math.max(14, w / 22)));   // whole number of waves, so the loop closes seamlessly
+                it.look = { w: cw, h: ch, stroke: stroke, amp: amp, wave: geo.len / count };
+                it.geo = geo;
+                it.cv.style.left = it.cv.style.top = -P + "px";
+                it.cv.style.width = cw + "px"; it.cv.style.height = ch + "px";
+                it.geoKey = k;
+            }
+            return true;
+        }
+
+        function paint(it, k, phase, color) {
+            var L = it.look, pts = it.geo.pts, ctx = it.ctx, dpr = window.devicePixelRatio || 1;
+            if (it.cv.width !== Math.round(L.w * dpr) || it.cv.height !== Math.round(L.h * dpr)) {
+                it.cv.width = Math.round(L.w * dpr); it.cv.height = Math.round(L.h * dpr);
+            }
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            ctx.clearRect(0, 0, L.w, L.h);
+            ctx.lineJoin = "round"; ctx.lineWidth = L.stroke; ctx.strokeStyle = color;
+            ctx.beginPath();
+            for (var i = 0; i < pts.length; i++) {
+                var q = pts[i], o = L.amp * k * Math.sin(q.s / L.wave * 2 * Math.PI - phase);
+                var px = q.x + q.nx * o, py = q.y + q.ny * o;
+                if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+            }
+            ctx.closePath();
+            ctx.stroke();
+        }
+
+        var gridGap = function (el) {
+            var cs = getComputedStyle(el.parentElement);
+            return Math.min(parseFloat(cs.columnGap) || 14, parseFloat(cs.rowGap) || 14);
+        };
+        var cards = [];
+        if (typeof players !== "undefined") players.forEach(function (p) {
+            var it = makeItem(p.card, function () { return gridGap(p.card); }); it.p = p; cards.push(it);
+        });
+
+        var landing = document.getElementById("landing"), lcard = document.getElementById("landingCard");
+        var land = lcard ? makeItem(lcard, function () { return 16; }) : null;   // the landing screen keeps at least 16px free around the card
+
+        var ease = 0, cphase = 0, lphase = 0, last = 0;
+        function frame(t) {
+            requestAnimationFrame(frame);
+            if (document.hidden) return;
+            var dt = Math.min(50, t - last) / 1000; last = t;
+            var color = getComputedStyle(document.documentElement).getPropertyValue("--m-primary");
+            var cur = (typeof current !== "undefined") ? current : null;
+            var playing = !!(cur && !cur.audio.paused) && !calm.matches;
+            ease += ((playing ? 1 : 0) - ease) * Math.min(1, dt * 6);   // waves while playing, settles to a plain line when paused
+            if (playing) cphase += dt * 6;
+            if (!calm.matches) lphase += dt * 6;
+
+            if (land && landing && !landing.hidden && geometry(land)) paint(land, calm.matches ? 0 : 1, lphase, color);
+
+            cards.forEach(function (it) {
+                if (it.p !== cur || !geometry(it)) return;
+                var key = [it.geoKey, ease.toFixed(2), cphase.toFixed(2), color].join("|");
+                if (key === it.key) return;
+                it.key = key;
+                paint(it, ease, cphase, color);
+            });
         }
         requestAnimationFrame(frame);
     })();

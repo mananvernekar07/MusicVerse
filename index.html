@@ -8,7 +8,7 @@
     <meta name="description"
         content="Into The MusicVerse: immersive 16D and 8D audio and remixes in one place, with smart search, genre filters, playlists and a queue.">
     <link rel="canonical" href="https://musicverse0007.web.app/">
-    <meta n ame="theme-color" content="#1d1f21">
+    <meta name="theme-color" content="#1d1f21">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Into The MusicVerse">
     <meta property="og:title" content="Into The MusicVerse">
@@ -1981,6 +1981,14 @@
             font-weight: 700;
         }
 
+        .about-feats {
+            margin: 0 0 14px;
+            padding-left: 18px;
+            font-size: 13px;
+            line-height: 1.7;
+            color: rgba(255, 255, 255, .8);
+        }
+
         .about-links {
             display: flex;
             flex-direction: column;
@@ -2708,6 +2716,7 @@
         let shuffle = false;      // shuffle button in the mini player
         let unshuffled = [];      // the queue order from before shuffling, restored when shuffle is turned off
         let justSwiped = false;   // set right after a swipe so letting go does not also open the queue
+        let replayOnce = null;   // "Play next" on the current song: it plays again before the queue moves on
         let autoplay = true;      // when a song ends, the next song in the queue starts (switch in the queue panel)
         let queueScope = "All";   // which category the queue was built from ("All", a genre, or "@pl:<id>")
         let volume = 1;   // shared by every song; set from the mini player
@@ -2754,51 +2763,6 @@
             front = 1 - front;
         }
 
-        // Reads the main colours of an image. Resolves null if the browser blocks it
-        // (for example when the page is opened as a local file); the song's `colors` are used then.
-        function extractColors(src) {
-            return new Promise(resolve => {
-                const img = new Image();
-                img.crossOrigin = "anonymous";
-                img.onload = () => {
-                    try {
-                        const S = 40, cv = document.createElement("canvas");
-                        cv.width = cv.height = S;
-                        const ctx = cv.getContext("2d", { willReadFrequently: true });
-                        ctx.drawImage(img, 0, 0, S, S);
-                        const d = ctx.getImageData(0, 0, S, S).data;
-                        const buckets = {};
-                        for (let i = 0; i < d.length; i += 4) {
-                            if (d[i + 3] < 128) continue;
-                            const r = d[i], g = d[i + 1], b = d[i + 2];
-                            const max = Math.max(r, g, b), min = Math.min(r, g, b);
-                            const sat = max ? (max - min) / max : 0;
-                            const key = ((r >> 5) << 6) | ((g >> 5) << 3) | (b >> 5);
-                            const k = buckets[key] || (buckets[key] = { n: 0, r: 0, g: 0, b: 0, w: 0 });
-                            k.n++; k.r += r; k.g += g; k.b += b; k.w += 0.3 + sat;   // colourful pixels count more
-                        }
-                        const list = Object.values(buckets)
-                            .map(k => ({ c: [k.r / k.n, k.g / k.n, k.b / k.n], score: k.w }))
-                            .sort((x, y) => y.score - x.score);
-                        if (!list.length) return resolve(null);
-                        const first = list[0].c;
-                        const far = list.find(x => Math.hypot(x.c[0] - first[0], x.c[1] - first[1], x.c[2] - first[2]) > 70);
-                        const second = far ? far.c : first.map(v => v * 0.6);
-                        resolve([darken(first), darken(second)]);
-                    } catch (e) { resolve(null); }
-                };
-                img.onerror = () => resolve(null);
-                img.src = src;
-            });
-        }
-
-        // Keeps bright album art from washing out the page
-        function darken(c) {
-            const luma = 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
-            const f = luma > 120 ? 120 / luma : 1;
-            return `rgb(${Math.round(c[0] * f)}, ${Math.round(c[1] * f)}, ${Math.round(c[2] * f)})`;
-        }
-
         /* ===== Cards and players ===== */
         function cardHTML(song) {
             const c = colorsFor(song);
@@ -2843,72 +2807,19 @@
             };
             players.push(p);
             byKey.set(p.key, p);
-
-            // Replace the fallback background with album art colours once they are read
-            function extractColors(src, fallback) {
-                return new Promise(resolve => {
-                    const img = new Image();
-                    img.crossOrigin = "anonymous";
-                    img.onload = () => {
-                        try {
-                            const S = 40, cv = document.createElement("canvas");
-                            cv.width = cv.height = S;
-                            const ctx = cv.getContext("2d", { willReadFrequently: true });
-                            ctx.drawImage(img, 0, 0, S, S);
-                            const d = ctx.getImageData(0, 0, S, S).data;
-                            const buckets = {};
-                            for (let i = 0; i < d.length; i += 4) {
-                                if (d[i + 3] < 128) continue;
-                                const r = d[i], g = d[i + 1], b = d[i + 2];
-                                const max = Math.max(r, g, b), min = Math.min(r, g, b);
-                                const sat = max ? (max - min) / max : 0;
-                                if (max < 40 || (min > 225) || sat < 0.12) continue;   // skip black, white and grey pixels
-                                const key = ((r >> 5) << 6) | ((g >> 5) << 3) | (b >> 5);
-                                const k = buckets[key] || (buckets[key] = { n: 0, r: 0, g: 0, b: 0, w: 0 });
-                                k.n++; k.r += r; k.g += g; k.b += b; k.w += sat * sat + 0.05;   // vivid colours win
-                            }
-                            const list = Object.values(buckets)
-                                .map(k => ({ c: [k.r / k.n, k.g / k.n, k.b / k.n], score: k.w }))
-                                .sort((x, y) => y.score - x.score);
-                            if (!list.length) return resolve(fallback ? [darken(hexToRgb(fallback[0])), darken(hexToRgb(fallback[1]))] : null);
-                            const first = list[0].c;
-                            const far = list.find(x => Math.hypot(x.c[0] - first[0], x.c[1] - first[1], x.c[2] - first[2]) > 70);
-                            const second = far ? far.c : first.map(v => v * 0.6);
-                            resolve([darken(first), darken(second)]);
-                        } catch (e) { resolve(fallback ? [darken(hexToRgb(fallback[0])), darken(hexToRgb(fallback[1]))] : null); }
-                    };
-                    img.onerror = () => resolve(fallback ? [darken(hexToRgb(fallback[0])), darken(hexToRgb(fallback[1]))] : null);
-                    img.src = src;
-                });
-            }
-
-            function hexToRgb(h) {
-                const n = parseInt(h.replace("#", ""), 16);
-                return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-            }
-
-            // Keeps colours from being too bright (washed out) or too dark (looks like nothing changed)
-            function darken(c) {
-                const luma = 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
-                let f = 1;
-                if (luma > 120) f = 120 / luma;
-                else if (luma < 45 && luma > 0) f = 45 / luma;
-                const out = c.map(v => Math.min(255, Math.round(v * f)));
-                return `rgb(${out[0]}, ${out[1]}, ${out[2]})`;
-            }
-
             audio.volume = volume;
-
             audio.addEventListener("loadedmetadata", () => { if (current === p) syncMiniProgress(); });
             audio.addEventListener("timeupdate", () => {
                 if (current === p) syncMiniProgress();
             });
-            audio.addEventListener("play", () => { logPlay(p); current = p; refreshNowPlaying(); });
+            audio.addEventListener("play", () => {
+                logPlay(p); current = p; refreshNowPlaying();
+                audio.addEventListener("play", () => { if (replayOnce && replayOnce !== p) replayOnce = null; logPlay(p); current = p; refreshNowPlaying(); });
+            });
             audio.addEventListener("pause", refreshNowPlaying);
             audio.addEventListener("ended", () => {
                 console.log("ended", { autoplay, repeatMode, shuffle, queueScope });
-                if (repeatMode === "one") { lastLogged = null; audio.currentTime = 0; audio.play().catch(() => { }); return; }
-                const keepGoing = autoplay || repeatMode === "all";
+                if (repeatMode === "one" || replayOnce === p) { replayOnce = null; lastLogged = null; audio.currentTime = 0; audio.play().catch(() => { }); return; } const keepGoing = autoplay || repeatMode === "all";
                 const nextInQueue = queue[queue.indexOf(p) + 1];
                 let next = null;
                 if (keepGoing) next = nextInQueue || wrapQueue(p);
@@ -2992,10 +2903,6 @@
             art.addEventListener("keydown", e => {
                 if (e.key === "Enter" || e.key === " ") { e.preventDefault(); badgeToggle(); }
             });
-            art.addEventListener("keydown", e => {
-                if (e.key === "Enter" || e.key === " ") { e.preventDefault(); cardPlay(); }
-            });
-
         }
 
         function resetPlayer(p) {
@@ -3082,15 +2989,16 @@
 
         // Playing a card while a different chip is selected rebuilds the queue from that chip's songs
         function applyScope(p) {
-            const scope = activeScope();   // was: activeCategory            if (scope === queueScope && queue.includes(p)) return false;   // queue already matches this genre/playlist
+            const scope = activeScope();
+            if (scope === queueScope && queue.includes(p)) return false;   // queue already matches
             const wasShuffle = shuffle;
-            if (wasShuffle) setShuffle(false);
             queueScope = scope;
             queue = scopeSongs(scope);
             if (!queue.includes(p)) queue.push(p);
             renderQueue();
             if (wasShuffle) { current = p; setShuffle(true); }
             return true;
+            const shuffled = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[a[i], a[j]] = [a[j], a[i]]; } return a; };
         }
         // Autoplay: when the queue is over, pick a song that shares genres with the last one and was not played a moment ago
         function pickSimilar(from) {
@@ -3112,12 +3020,8 @@
             let list = base.length ? base : [from];
             if (shuffle) {
                 unshuffled = list.slice();        // so turning shuffle off restores this order
-                list = list.slice();
-                for (let i = list.length - 1; i > 0; i--) {
-                    const j = Math.floor(Math.random() * (i + 1));
-                    [list[i], list[j]] = [list[j], list[i]];
-                }
-                if (list.length > 1 && list[0] === from) {
+                list = shuffled(list);
+                if (list.length > 1 && list[0] === from) {   // never start with the song that just ended
                     const k = 1 + Math.floor(Math.random() * (list.length - 1));
                     [list[0], list[k]] = [list[k], list[0]];
                 }
@@ -3135,8 +3039,7 @@
         // Next: with "repeat one" it restarts the song; at the end of the queue "repeat all" loops, autoplay adds a similar song, otherwise nothing happens
         function nextSong() {
             if (!current) return;
-            if (repeatMode === "one") { restartCurrent(); return; }
-            const next = queue[queue.indexOf(current) + 1]
+            if (repeatMode === "one" || replayOnce === current) { replayOnce = null; restartCurrent(); return; } const next = queue[queue.indexOf(current) + 1]
                 || ((autoplay || repeatMode === "all") ? wrapQueue(current) : null);
             if (next && next !== current) next.playNow();
             else restartCurrent();
@@ -3219,10 +3122,14 @@
         function closeQueue() { queueEl.classList.remove("open"); }
         function toggleQueue() { queueEl.classList.contains("open") ? closeQueue() : openQueue(); }
 
+        // Queue open: a click on empty space or anywhere outside it only closes the queue (the click underneath is ignored)
         document.addEventListener("click", e => {
-            if (!e.target.isConnected) return;   // the clicked row was just rebuilt by the queue, so it is not an outside click
-            if (!e.target.closest(".queue, .mini")) closeQueue();
-        });
+            if (!queueEl.classList.contains("open")) return;
+            if (e.target.closest(".queue, .mini, #popMenu, #modal, #tip, .nudge")) return;
+            closeQueue();
+            e.stopPropagation();
+            e.preventDefault();
+        }, true);
         document.addEventListener("keydown", e => { if (e.key === "Escape") closeQueue(); });
 
         // Buttons in the panel, and clicking a row to play it
@@ -3318,9 +3225,9 @@
             autoBtn.setAttribute("aria-checked", String(on));
             autoBtn.setAttribute("aria-label", on ? "Autoplay on: the next song starts when a song ends" : "Autoplay off: playback stops when a song ends");
             autoBtn.dataset.tip = on ? "Autoplay on" : "Autoplay off";
+            try { localStorage.setItem("mv.autoplay", on ? "1" : "0"); } catch (e) { }
         }
-        setAutoplay(true);
-
+        try { setAutoplay(localStorage.getItem("mv.autoplay") !== "0"); } catch (e) { setAutoplay(true); }
         /* ===== Mini player shuffle: mixes the queue, turning it off restores the original order ===== */
         const shuffleBtn = document.getElementById("miniShuffle");
         function setShuffle(on) {
@@ -3329,10 +3236,6 @@
             if (on) {
                 unshuffled = queue.slice();
                 const rest = queue.filter(p => p !== current);
-                for (let i = rest.length - 1; i > 0; i--) {   // Fisher-Yates shuffle
-                    const j = Math.floor(Math.random() * (i + 1));
-                    [rest[i], rest[j]] = [rest[j], rest[i]];
-                }
                 queue = queue.includes(current) ? [current, ...rest] : rest;
             } else {
                 const kept = unshuffled.filter(p => queue.includes(p));       // original order
@@ -3354,8 +3257,10 @@
             repeatBtn.dataset.mode = mode;
             repeatBtn.setAttribute("aria-label", label);
             repeatBtn.dataset.tip = { off: "Repeat off", all: "Repeat all", one: "Repeat one" }[mode];
+            try { localStorage.setItem("mv.repeat", mode); } catch (e) { }
         }
         repeatBtn.addEventListener("click", () => setRepeat({ off: "all", all: "one", one: "off" }[repeatMode]));
+        try { setRepeat(localStorage.getItem("mv.repeat") || "off"); } catch (e) { }
 
         /* ===== Mini player volume (applies to every song) ===== */
         function setVolume(v) {
@@ -3376,11 +3281,10 @@
             const open = volPop.classList.toggle("open");
             miniVolBtn.setAttribute("aria-expanded", String(open));
         });
-        miniVolume.addEventListener("input", () => setVolume(Number(miniVolume.value)));
-        document.addEventListener("click", e => { if (!e.target.closest(".mini-vol-wrap")) closeVolPop(); });
+        miniVolume.addEventListener("input", () => { setVolume(Number(miniVolume.value)); try { localStorage.setItem("mv.vol", miniVolume.value); } catch (e) { } }); document.addEventListener("click", e => { if (!e.target.closest(".mini-vol-wrap")) closeVolPop(); });
         document.addEventListener("keydown", e => { if (e.key === "Escape") closeVolPop(); });
-        setVolume(1);
-
+        let savedVol = 1; try { const v = parseFloat(localStorage.getItem("mv.vol")); if (v >= 0 && v <= 1) savedVol = v; } catch (e) { }
+        setVolume(savedVol);
         /* ===== Floating labels for shuffle / repeat / autoplay: shown on hover and for a moment after you press them ===== */
         const tipEl = document.getElementById("tip");
         let tipTimer;
@@ -3563,24 +3467,6 @@
         let searches = store.get("mv.searches", []);     // recent search words, newest first
         let subscribed = store.get("mv.subscribed", false);   // set once the person subscribes or says they already have
         function markSubscribed() { subscribed = true; store.set("mv.subscribed", true); }
-        async function verifySubscription() {
-            if (!cloud || !cloud.checkSubscription) { toast("Verification isn't available on this site yet."); return; }
-            try {
-                const yes = await cloud.checkSubscription();
-                if (yes) { markSubscribed(); toast("Subscribed ✓ Thanks for the support!"); }
-                else toast("No subscription found for that Google account.");
-            } catch (e) {
-                const quiet = ["auth/popup-closed-by-user", "auth/cancelled-popup-request"];
-                if (quiet.includes(e.code)) return;
-                const msg = {
-                    "auth/popup-blocked": "Allow pop-ups to verify your subscription.",
-                    "auth/credential-already-in-use": "That Google account is linked to another MusicVerse account.",
-                    "auth/user-mismatch": "Please choose the Google account you're signed in with."
-                }[e.code] || "Couldn't verify your subscription right now.";
-                console.error("Subscription check failed:", e);
-                toast(msg);
-            }
-        }
         const savePlaylists = () => { store.set("mv.playlists", playlists); renderChips(); filterSongs(); };   // the chips follow playlist changes
 
         const ICONS = {
@@ -3617,7 +3503,6 @@
             const maxMine = Math.max(1, ...Object.values(mine)), maxPop = Math.max(1, ...Object.values(pop));
             rank = { song: {}, chip: {} };
             players.forEach(p => { rank.song[p.key] = w * mine[p.key] / maxMine + (1 - w) * pop[p.key] / maxPop; });
-            players.forEach(p => { rank.song[p.key] = w * mine[p.key] / maxMine + (1 - w) * pop[p.key] / maxPop; });
 
             // Head start for the newest songs, based on their place in SONGS
             const newestFirst = players.slice().sort((a, b) => a.id - b.id);
@@ -3634,9 +3519,6 @@
             Object.keys(gMine).forEach(t => { rank.chip[t] = w * gMine[t] / maxChipMine + (1 - w) * gPop[t] / maxChipPop; });
             Object.keys(plMine).forEach(id => { rank.chip[id] = w * plMine[id] / maxChipMine; });   // playlists are personal: no popularity
         }
-
-        /* How many of the newest songs are pinned to the very top (the first ones in SONGS if NEWEST_AT_TOP) */
-        const PIN_NEWEST = 1;
 
         function rankedPlayers() {
             return players.slice().sort((a, b) => (rank.song[b.key] || 0) - (rank.song[a.key] || 0) || a.id - b.id);
@@ -3796,7 +3678,8 @@
 
         function playNext(p) {
             if (!current) { p.playNow(); return; }
-            if (p === current) { toast("That song is already playing", p); return; }
+            if (p === current) { replayOnce = p; toast(`"${p.title}" will play again next`, p); return; }
+            replayOnce = null;
             const i = queue.indexOf(p);
             if (i >= 0) queue.splice(i, 1);
             queue.splice(queue.indexOf(current) + 1, 0, p);
@@ -4228,7 +4111,17 @@
         /* ===== About (hamburger menu): edit the text and links here ===== */
         const ABOUT = {
             title: "MusicVerse",
-            text: "Immersive 16D and 8D audio and remixes in one place, with smart search, genre filters, playlists and a queue. Made by Manan.",
+            text: "An immersive music space for 16D and 8D audio. Your favourite Indian indie, pop and fusion tracks, reimagined to move around you. Put on headphones, pick a song and press play. Made by Manan.",
+            features: [
+                "16D & 8D audio, best with headphones",
+                "Smart search by song, artist or genre",
+                "Genre filters that follow what you listen to",
+                "Playlists, history and an editable queue",
+                "Shuffle, repeat, autoplay and swipe controls",
+                "Sign in to sync across devices",
+                "Share any song with a link and a cover preview",
+                "Colours that change with the album art"
+            ],
             links: [
                 { label: "YouTube", url: "https://www.youtube.com/@intothemusicverse" },
                 { label: "Instagram", url: "https://www.instagram.com/intothemusicverse/" },
@@ -4236,6 +4129,18 @@
                 { label: "LinkedIn", url: "https://www.linkedin.com/in/manan-vernekar-34a2b5243/" }
             ]
         };
+
+        function openAbout() {
+            openModal({
+                title: "About",
+                html: `<p class="about-title">${esc(ABOUT.title)}</p>
+               <p class="modal-sub" style="white-space:normal">${esc(ABOUT.text)}</p>
+               <ul class="about-feats">${ABOUT.features.map(f => `<li>${esc(f)}</li>`).join("")}</ul>
+               <div class="about-links">${ABOUT.links.map(l =>
+                    `<a class="about-link" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer"><span>${esc(l.label)}</span>${ICONS.external}</a>`).join("")}</div>`,
+                actions: [{ label: "Close", primary: true }]
+            });
+        }
 
         function openAbout() {
             openModal({
@@ -4473,9 +4378,7 @@
         }, true);
 
         /* ===== Share: link that opens a song directly (e.g. https://musicverse0007.web.app/?song=tukehdetoh16d.mp3) ===== */
-        function shareUrl(p) { return location.origin + location.pathname + "?song=" + encodeURIComponent(p.key); }
-
-        async function shareSong(p) {
+        function shareUrl(p) { return location.origin + "/s/" + encodeURIComponent(p.key.replace(/\.mp3$/i, "")) + ".html"; } async function shareSong(p) {
             const url = shareUrl(p);
             // phones: native share sheet; computers: copy the link
             if (navigator.share && matchMedia("(pointer: coarse)").matches) {
@@ -4813,10 +4716,52 @@
                 ready({ configured: false });
             }
         }
+        /* Keyboard shortcuts, like YouTube
+   Space / K  play or pause        J / L  back / forward 10 s      ← / →  back / forward 5 s
+   ↑ / ↓      volume +/- 5%        M      mute                     0-9    jump to 0%-90%
+   Home / End start / end          Shift+N / Shift+P  next / previous song */
+        let preMuteVol = 1;
+        function saveVol() { try { localStorage.setItem("mv.vol", String(volume)); } catch (e) { } }
+        function seekBy(sec) {
+            const a = current.audio;
+            a.currentTime = Math.max(0, Math.min(a.duration || 0, a.currentTime + sec));
+        }
+        document.addEventListener("keydown", e => {
+            if (!current || e.ctrlKey || e.metaKey || e.altKey || !modalEl.hidden || document.body.classList.contains("landing-open")) return;
+            const t = e.target;
+            if (t.closest && t.closest("input, textarea, select, [contenteditable]")) return;
+            const k = e.key, lk = k.toLowerCase();
+            // on a focused button / link, Space and Enter keep their normal meaning
+            if ((k === " " || k === "Enter") && t.closest && t.closest("button, a, [role=button], [role=switch]")) return;
+            const a = current.audio;
+
+            if (k === " " || lk === "k") { e.preventDefault(); current.toggle(); }
+            else if (lk === "j") seekBy(-10);
+            else if (lk === "l") seekBy(10);
+            else if (k === "ArrowLeft") { e.preventDefault(); seekBy(-5); }
+            else if (k === "ArrowRight") { e.preventDefault(); seekBy(5); }
+            else if (k === "ArrowUp" || k === "ArrowDown") {
+                e.preventDefault();
+                setVolume(Math.max(0, Math.min(1, Math.round((volume + (k === "ArrowUp" ? 0.05 : -0.05)) * 100) / 100)));
+                saveVol();
+                toast("Volume " + Math.round(volume * 100) + "%", current);
+            }
+            else if (lk === "m") {
+                if (volume > 0) { preMuteVol = volume; setVolume(0); toast("Muted", current); }
+                else { setVolume(preMuteVol || 1); toast("Volume " + Math.round(volume * 100) + "%", current); }
+                saveVol();
+            }
+            else if (/^[0-9]$/.test(k)) { if (a.duration) a.currentTime = a.duration * (+k / 10); }
+            else if (k === "Home") { e.preventDefault(); a.currentTime = 0; }
+            else if (k === "End") { e.preventDefault(); if (a.duration) a.currentTime = Math.max(0, a.duration - 0.2); }
+            else if (e.shiftKey && lk === "n") nextSong();
+            else if (e.shiftKey && lk === "p") previousSong();
+        });
     </script>
     <script src="landing.js"></script>
     <script src="m3-expressive.js"></script>
     <script src="open-shared-song.js"></script>
+    <script src="share-pages.js"></script>
 </body>
 
 </html>

@@ -129,6 +129,15 @@ body, button, input { font-family: "Roboto Flex", "Open Sans", system-ui, sans-s
 .field:focus { border-color: var(--m-primary); }
 .pick-row { border-radius: 16px; background: var(--m-container-highest); color: var(--m-on-surface); }
 
+@media (pointer: coarse) {
+  .mini-controls button { width: 38px; height: 38px; }
+  .mini-controls .mini-play { width: 44px; height: 44px; }
+  .q-act, .q-icon { width: 40px; height: 40px; }
+  .q-handle { width: 36px; height: 44px; }
+  .chip { padding: 10px 16px; }
+  .sh-x { width: 36px; height: 36px; }
+}
+  
 /* pop-ups (subscribe / sign in / suggest a song): bottom-right on big displays */
 @media (min-width: 1101px) {
     .nudges { left: auto; right: max(16px, env(safe-area-inset-right)); }
@@ -141,7 +150,58 @@ body, button, input { font-family: "Roboto Flex", "Open Sans", system-ui, sans-s
 .wave-wrap .mini-progress { position: absolute; inset: 0; width: 100%; height: 24px; margin: 0; background: transparent !important; }
 .wave-wrap .mini-progress::-webkit-slider-thumb { margin-top: -2px; }
 
+/* ---- landing ---- */
+body { color: var(--m-on-surface); }
+.landing-backdrop { background: color-mix(in srgb, var(--m-surface) 62%, transparent); }
+.landing-card { border-radius: 44px; border: 0; background-color: var(--m-container) !important; box-shadow: 0 24px 70px rgba(0,0,0,.5); }
+.landing-title { color: var(--m-on-surface); }
+.landing-text { color: var(--m-on-surface-variant); }
+.landing-text.dim, .landing-note { color: var(--m-outline); }
+.landing-features li { border: 0; border-radius: 10px; box-shadow: none; font-weight: 500; background: var(--m-secondary-container); color: var(--m-on-secondary-container); }
+.landing-actions .pill { height: 56px; padding: 0 24px; border: 0; border-radius: 999px; box-shadow: none; transition: border-radius .3s var(--spring), background .25s; }
+.landing-actions .pill:active { border-radius: 18px; }
+.landing-actions .pill.primary { background: var(--m-primary); color: var(--m-on-primary); }
+.landing-actions .pill:not(.primary) { border: 0; background: var(--m-secondary-container); color: var(--m-on-secondary-container); }
+
+/* ---- pages, dialogs, small parts ---- */
+.brand, .brand h1, .page-head h2, .picker-head, .modal-card h3, .about-title, .nudge-title, .pm-item,
+.pr-title, .pl-name, .q-title, .mini-title { color: var(--m-on-surface); }
+.pr-when, .pl-count, .pick-count, .page-empty, .page-empty-row, .modal-sub, .q-empty, .q-subhead,
+#qCount, .sh-head, .nudge-text, .empty { color: var(--m-on-surface-variant); }
+.prow.current .pr-title, .prow.current .pr-sub, .prow.current .pr-when,
+.q-item.current .q-title { color: var(--m-on-primary-container); }
+@media (hover: hover) {
+  .prow:not(.current):hover, .q-item:not(.current):hover, .sh-item:hover { background: color-mix(in srgb, var(--m-on-surface) 8%, transparent); }
+  .plcard:hover { border-radius: 40px; }
+}
+.plcard { transition: transform .25s ease, border-radius .35s var(--spring); }
+.pl-cover { background: var(--m-container-highest); }
+.pl-cover.empty { color: var(--m-outline); }
+.modal { background: color-mix(in srgb, var(--m-surface) 55%, transparent); }
+.about-link { border-radius: 18px; background: var(--m-container-highest); color: var(--m-on-surface); transition: border-radius .3s var(--spring), background .2s; }
+.about-link:hover { border-radius: 26px; background: var(--m-secondary-container); }
+.pill.google-btn { background: #fff; color: #1f1f1f; }
+.pill.google-btn:hover { background: #f1f3f4; }
+.auth-or { color: var(--m-outline); }
+.auth-or::before, .auth-or::after { background: color-mix(in srgb, var(--m-outline) 40%, transparent); }
+.auth-msg { color: #f2b8b5; }
+.auth-msg.ok { color: var(--m-tertiary); }
+.link-btn { color: var(--m-primary); }
+.nudge-x, .sh-x, .q-icon, .q-act, .q-handle { color: var(--m-on-surface-variant); }
+.sh-clear { background: var(--m-secondary-container); color: var(--m-on-secondary-container); }
+
 :focus-visible { outline-color: var(--m-primary); }
+/* no square flash: pills keep their shape when pressed, and hover shape changes only happen with a real mouse */
+.pill:active, .landing-actions .pill:active { border-radius: 999px; }
+.pill:active { background: color-mix(in srgb, var(--m-on-secondary-container) 18%, var(--m-secondary-container)); }
+.pill.primary:active, .landing-actions .pill.primary:active { background: color-mix(in srgb, var(--m-on-primary) 18%, var(--m-primary)); }
+@media (hover: none) {
+  .nav-toggle:hover, .account-toggle:hover, .search-toggle:hover { border-radius: 50%; background: var(--m-container-highest); }
+  .account-toggle.signed-in:hover { background: var(--m-primary); }
+  .about-link:hover { border-radius: 18px; background: var(--m-container-highest); }
+  .plcard:hover { border-radius: 28px; }
+  .art-menu:hover { border-radius: 14px; }
+}
 @media (prefers-reduced-motion: reduce) { :root { transition: none; } }`;
     var style = document.createElement("style");
     style.id = "m3-expressive";

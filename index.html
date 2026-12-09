@@ -2669,9 +2669,9 @@
         const BLEND_FULL_SECONDS = 600;
         /* The newest songs (the first ones in SONGS when NEWEST_AT_TOP is true) get a head start in the ranking.
    The newest gets the full bonus, the next one less, and so on. Listening can overtake the head start. */
-        const NEW_SONGS_BOOSTED = 3;   // how many of the newest songs get a head start
-        const NEW_SONG_BONUS = 0.3;    // head start of the newest song (listening scores run from 0 to 1)
-
+        const NEW_SONGS_BOOSTED = 3;          // how many of the newest songs get a head start
+        const NEW_SONG_BONUS = 2;             // bigger than any listening score (0 to 1), so the newest song starts at the top
+        const NEW_SONG_FADE_SECONDS = 90;     // after this much listening by the person (or their account), the head start is gone
         /* Default colours per genre, used when a song has no `colors` */
         const GENRE_COLORS = {
             "Pop": ["#6d4b4b", "#5a3a3a"],
@@ -3514,10 +3514,12 @@
             players.forEach(p => { rank.song[p.key] = w * mine[p.key] / maxMine + (1 - w) * pop[p.key] / maxPop; });
 
             // Head start for the newest songs, based on their place in SONGS
+            // Head start for the newest songs. It fades as this person listens to the song, then plain listening activity decides
             const newestFirst = players.slice().sort((a, b) => a.id - b.id);
             if (!NEWEST_AT_TOP) newestFirst.reverse();
             newestFirst.slice(0, NEW_SONGS_BOOSTED).forEach((p, i) => {
-                rank.song[p.key] += NEW_SONG_BONUS * (1 - i / NEW_SONGS_BOOSTED);
+                const fade = Math.max(0, 1 - mine[p.key] / NEW_SONG_FADE_SECONDS);   // 1 = never listened, 0 = listened enough
+                rank.song[p.key] += NEW_SONG_BONUS * (1 - i / NEW_SONGS_BOOSTED) * fade;
             });
 
             const gMine = {}, gPop = {}, plMine = {};   // genres and playlists: the listening of the songs inside them

@@ -567,17 +567,22 @@
             height: clamp(30px, 11cqi, 38px);
         }
 
-        /* Tags, song names and artist names are clickable: they search for that word */
+        /* Tags, song names and each artist name are clickable: they search for that word */
         .card .tag,
         .card .song-title .mq,
-        .card .artist .mq {
+        .card .artist-name {
             cursor: pointer;
+        }
+
+        .card .artist-name {
+            padding: 3px 0;
+            /* a slightly taller tap target on phones */
         }
 
         @media (hover: hover) {
 
             .card .song-title .mq:hover,
-            .card .artist .mq:hover {
+            .card .artist-name:hover {
                 text-decoration: underline;
             }
         }
@@ -2614,7 +2619,7 @@
             },
             {
                 title: "Finding Her 16D🎧",
-                artist: "Kushagra, Bharath & Saaheal",
+                artist: "Kushagra, Bharath, Saaheal",
                 image: "findingher16d.jpg",
                 audio: "findingher16d.mp3",
                 tags: ["16D", "Indie Pop", "Hindi Indie"],
@@ -2641,7 +2646,7 @@
             },
             {
                 title: "Dhurandhar - Title Track 8D🎧 (From 'Dhurandhar')",
-                artist: "Shashwat Sachdev, Hanumankind, Jasmine Sandlas & Sudhir Yaduvanshi",
+                artist: "Shashwat Sachdev, Hanumankind, Jasmine Sandlas, Sudhir Yaduvanshi",
                 image: "dhurandar8d.jpg",
                 audio: "dhurandar8d.mp3",
                 tags: ["8D", "Hip Hop / Rap", "Punjabi"],
@@ -2777,7 +2782,10 @@
             const c = colorsFor(song);
             const tags = (song.tags || [])
                 .map(t => `<span class="tag glow" style="background:${gradient(c)}">${esc(t)}</span>`).join("");
-
+            // each artist is their own tap target: "A, B & C" becomes three names with plain separators between them
+            const artists = String(song.artist).split(/(\s*,\s*|\s+&\s+)/)
+                .map((part, i) => i % 2 ? esc(part) : (part.trim() ? `<span class="artist-name">${esc(part.trim())}</span>` : ""))
+                .join("");
             return `
                 <div class="art-wrap">
                 <div class="art" role="button" tabindex="0" aria-label="Play or pause ${esc(song.title)}">
@@ -2795,8 +2803,7 @@
                 <div class="tags">${tags}</div>
                 <div class="content">
                     <h2 class="song-title glow-text"><span class="marquee"><span class="marquee-track"><span class="mq">${esc(song.title)}</span></span></span></h2>
-                    <p class="artist"><span class="marquee"><span class="marquee-track"><span class="mq">${esc(song.artist)}</span></span></span></p>
-                </div>`;
+                    <p class="artist"><span class="marquee"><span class="marquee-track"><span class="mq">${artists}</span></span></span></p>                </div>`;
         }
 
         function setupPlayer(card, song) {
@@ -2905,8 +2912,7 @@
             card.addEventListener("click", e => {
                 if (dragged || e.target.closest(".art-menu")) return;
                 if (e.target.closest(".art-badge")) { badgeToggle(); return; }
-                const link = e.target.closest(".tag, .song-title .mq, .artist .mq");
-                if (link) { searchFor(link.textContent.trim()); return; }
+                const link = e.target.closest(".tag, .song-title .mq, .artist-name"); if (link) { searchFor(link.textContent.trim()); return; }
                 restartNow();
             });
             art.addEventListener("keydown", e => {

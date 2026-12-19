@@ -5,7 +5,7 @@
 # MusicVerse
 
 **Immersive 16D and 8D audio and remixes in one place.**
-Now in **v1.3.0** with a full **Material 3 Expressive** look: colours that adapt to the song you're playing, shape-morphing buttons, a wavy seekbar, YouTube-style keyboard shortcuts and album-art previews when you share a song link.
+Now with a full **Material 3 Expressive** look and a **translucent glass layer** on top: colours that adapt to the song you're playing, frosted panels, shape-morphing buttons, a wavy seekbar, a wavy frame around the playing card, YouTube-style keyboard shortcuts and album-art previews when you share a song link.
 
 [![Live](https://img.shields.io/badge/Live-musicverse0007.web.app-305671?style=for-the-badge)](https://musicverse0007.web.app/)
 [![Release](https://img.shields.io/github/v/release/mananvernekar07/MusicVerse?style=for-the-badge)](https://github.com/mananvernekar07/MusicVerse/releases)
@@ -42,15 +42,17 @@ Now in **v1.3.0** with a full **Material 3 Expressive** look: colours that adapt
 - **16D and 8D audio** library, best with headphones
 - **Floating mini player** with play/pause, previous/next, shuffle, repeat (off / all / one), volume and a wavy seekbar
 - **Swipe gestures** on the mini player: left = next, right = previous, down = dismiss
-- **Editable queue**: drag to reorder, remove songs, add songs that aren't queued, autoplay switch, swipe down to close
+- **Editable queue**: drag to reorder, remove songs, add songs that aren't queued, genre chips to rebuild the queue, autoplay switch, swipe down to close
 - **"Play next"** and **"Add to queue"** from every song's menu (play next on the current song replays it once)
 - **Media keys / Bluetooth / lock-screen controls** via the Media Session API
+- **Tab title** follows the current song (▶ playing, ⏸ paused)
 
 ### Discovery
-- **Smart search** by song, artist or genre, with recent searches
-- **Genre chips** generated automatically from song tags (16D and 8D pinned first)
+- **Smart search** by song, artist or genre, with recent searches shown in a glass dropdown
+- **Genre chips** generated automatically from song tags (16D and 8D pinned first), capped to keep the row tidy
 - **Click a tag, title or artist** on any card to search for it
-- **Listening-based ranking**: cards and genre chips reorder by what you listen to, blended with overall popularity for new users
+- **Listening-based ranking**: cards and genre chips reorder by what you listen to, blended with overall popularity for new users. The newest songs get a temporary head start that fades as you listen to them.
+- **Long names scroll** (marquee) when they don't fit on a card or in the mini player
 
 ### Library
 - **Playlists**: create, rename, delete, sort, add/remove songs, play or shuffle (playlists also appear as chips)
@@ -63,9 +65,31 @@ Now in **v1.3.0** with a full **Material 3 Expressive** look: colours that adapt
 - Shared links start playing automatically (phones may need one tap because of browser autoplay rules)
 
 ### Design
-- **Material 3 Expressive** look: dynamic colour built from the current song, shape-morphing buttons and chips, springy motion
-- Fully responsive (phones, tablets, desktop)
-- Respects `prefers-reduced-motion`, with keyboard focus styles and ARIA labels
+- **Material 3 Expressive** look: dynamic colour built from the current song, shape-morphing buttons and chips, springy motion, thick sliders with a vertical handle
+- **Translucent glass layer**: the mini player, queue, menus, dialogs, header, search dropdown, toasts and landing card are frosted glass (blur + colour boost) that still follows the song's colours. Main actions stay solid so they remain clear.
+- **Wavy seekbar**: waves while playing, flattens when paused
+- **Wavy frame** around the playing music card and the landing card
+- **Click bounce** on buttons, chips, cards and the mini player, and a soft **cursor glow** on buttons, tags and headings
+- **Mini pop-ups** in the corner (YouTube subscribe, sign-in reminder, song suggestions) that auto-close and never cover the mini player
+- **About dialog** with features and social links
+- Fully responsive (phones, tablets, desktop), with a tighter mini player on small screens
+- Accessibility: respects `prefers-reduced-motion` and `prefers-reduced-transparency` (panels turn solid), keyboard focus styles and ARIA labels
+
+---
+
+## 🎨 Customising the glass look
+
+The translucent layer is controlled by a few variables at the top of `translucent.js`:
+
+| Variable | What it does |
+|---|---|
+| `--t-blur` | Blur behind big panels (default `24px`) |
+| `--t-sat` | Colour boost behind the blur (default `1.5`) |
+| `--t-surface` | Opacity of text-heavy panels: queue, mini player, menus, dialogs (default `76%`) |
+| `--t-panel-lo` | Opacity of small floating labels: toast, tooltips (default `68%`) |
+| `--t-chip` / `--t-chip-hi` | Opacity of chips, buttons and fields, normal and hover (default `62%` / `78%`) |
+
+Raise a percentage for a more readable, less glassy panel; lower it for more see-through. These variables also drive the fallbacks for browsers without `backdrop-filter`.
 
 ---
 
@@ -93,7 +117,7 @@ Shortcuts are ignored while you type in a text field or have a dialog open.
 - **Firebase Authentication** (Google and email/password)
 - **Cloud Firestore** for synced user data and song popularity
 - **Firebase Hosting**
-- Web APIs: Web Audio / `Audio`, Media Session, Pointer Events, Web Animations, Share, File System Access (share-page generator only)
+- Web APIs: `Audio`, Media Session, Pointer Events, Web Animations, Canvas, `backdrop-filter`, CSS `color-mix()` and `@property`, Share, File System Access (share-page generator only)
 
 ---
 
@@ -102,7 +126,8 @@ Shortcuts are ignored while you type in a text field or have a dialog open.
 ```
 ├── index.html            # App: markup, styles, player, queue, playlists, auth
 ├── landing.js            # Landing screen (sign in / listen as guest)
-├── m3-expressive.js      # Material 3 theme layer and wavy seekbar
+├── m3-expressive.js      # Material 3 theme: dynamic colour, shapes, wavy seekbar and wavy frames
+├── translucent.js        # Glass layer on top of the M3 theme (blur, tints, chip and mobile tweaks)
 ├── open-shared-song.js   # Opens and plays ?song=... links
 ├── share-pages.js        # Dev tool: generates /s/<song>.html preview pages
 ├── s/                    # Generated share pages (one per song)
@@ -110,6 +135,8 @@ Shortcuts are ignored while you type in a text field or have a dialog open.
 ├── *.jpg                 # Album art
 └── *.mp3                 # Audio files
 ```
+
+Script order matters: `landing.js`, then `m3-expressive.js`, then `translucent.js`. Later files override earlier ones, so the glass layer only changes fills, borders and blur while the M3 file keeps the shapes and colours.
 
 ---
 
@@ -126,6 +153,8 @@ npx serve .
 ```
 
 Open the printed address (usually `http://localhost:5000`). Opening `index.html` directly from disk will not work well, because audio, Firebase and module scripts need `http(s)`.
+
+After editing a `.js` file, hard-refresh (`Ctrl+Shift+R`) so the browser doesn't use a cached copy.
 
 ---
 
@@ -151,6 +180,7 @@ Open the printed address (usually `http://localhost:5000`). Opening `index.html`
 Tips:
 - Keep each song's `audio` file name unique. It is the song's ID in playlists, history and share links.
 - Use a **square** album image, ideally under about 300 KB, so link previews load reliably.
+- If you replace an existing image or mp3, give it a new file name (see Caching below).
 
 ---
 
@@ -194,6 +224,21 @@ service cloud.firestore {
 ```bash
 firebase deploy
 ```
+
+### Caching
+
+Audio and images are the heaviest files, so `firebase.json` can ask browsers to keep them for 30 days:
+
+```json
+"headers": [
+  {
+    "source": "**/*.@(mp3|jpg|jpeg|png|webp|svg)",
+    "headers": [{ "key": "Cache-Control", "value": "public, max-age=2592000" }]
+  }
+]
+```
+
+Because of this, a replaced file keeps showing the old version for returning visitors. Rename the file (and update `SONGS`) when you change it.
 
 ---
 

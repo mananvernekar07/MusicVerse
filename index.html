@@ -421,6 +421,9 @@
             white-space: nowrap;
             cursor: pointer;
             transition: background .2s;
+            max-width: 190px;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
         .chip:hover {
@@ -430,12 +433,6 @@
         .chip.active {
             background: #fff;
             color: #000;
-        }
-
-        .chip {
-            max-width: 190px;
-            overflow: hidden;
-            text-overflow: ellipsis;
         }
 
         .chip svg {
@@ -900,10 +897,7 @@
             opacity: 0;
             visibility: hidden;
             transition: transform .3s ease, opacity .3s ease, visibility 0s .3s;
-        }
-
-        /* swiping the mini player: left / right = previous / next song, down = dismiss (drag with the mouse, swipe on touch screens) */
-        .mini {
+            /* swiping the mini player: left / right = previous / next song, down = dismiss (drag with the mouse, swipe on touch screens) */
             touch-action: none;
             -webkit-user-select: none;
             user-select: none;
@@ -1946,11 +1940,6 @@
             transition: transform .3s ease, opacity .2s ease;
         }
 
-        /* same glass base as the mini player, so pop-up messages match its palette */
-        .toast {
-            background-color: rgba(0, 0, 0, .35);
-        }
-
         /* Sign-in dialog */
         .google-btn {
             width: 100%;
@@ -2505,38 +2494,6 @@
                             class="mq"></span></span></span></div>
         </div>
         <div class="mini-controls">
-            <button class="mini-shuffle glow" id="miniShuffle" aria-pressed="false" aria-label="Shuffle: off"
-                data-tip="Shuffle off">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-                    <path
-                        d="M10.59 9.17 5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z" />
-                </svg>
-            </button>
-            <button class="mini-prev glow" id="miniPrev" aria-label="Previous song">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M6 6h2v12H6zM9.5 12 18 18V6z" />
-                </svg>
-            </button>
-            <button class="mini-play glow" id="miniPlay" aria-label="Play or pause">
-                <svg class="i-play" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M8 5v14l11-7z" />
-                </svg>
-                <svg class="i-pause" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M7 5h4v14H7zM13 5h4v14h-4z" />
-                </svg>
-            </button>
-            <button class="mini-next glow" id="miniNext" aria-label="Next song">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z" />
-                </svg>
-            </button>
-            <button class="mini-repeat glow" id="miniRepeat" data-mode="off" aria-label="Repeat: off"
-                data-tip="Repeat off">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z" />
-                </svg>
-                <span class="rep-one">1</span>
-            </button>
             <div class="mini-vol-wrap">
                 <button class="mini-vol glow" id="miniVol" aria-label="Volume" aria-expanded="false">
                     <svg class="i-vol-on" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
@@ -2556,12 +2513,45 @@
                     <span class="vol-pct" id="volPct">100%</span>
                 </div>
             </div>
+            <button class="mini-prev glow" id="miniPrev" aria-label="Previous song">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M6 6h2v12H6zM9.5 12 18 18V6z" />
+                </svg>
+            </button>
+            <button class="mini-play glow" id="miniPlay" aria-label="Play or pause">
+                <svg class="i-play" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M8 5v14l11-7z" />
+                </svg>
+                <svg class="i-pause" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M7 5h4v14H7zM13 5h4v14h-4z" />
+                </svg>
+            </button>
+            <button class="mini-next glow" id="miniNext" aria-label="Next song">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z" />
+                </svg>
+            </button>
+
         </div>
         <div class="mini-seek">
+            <button class="mini-repeat glow" id="miniRepeat" data-mode="off" aria-label="Repeat: off"
+                data-tip="Repeat off">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z" />
+                </svg>
+                <span class="rep-one">1</span>
+            </button>
             <span class="mini-time" id="miniCur">0:00</span>
             <input class="progress mini-progress" id="miniProgress" type="range" min="0" max="100" value="0"
                 aria-label="Seek">
             <span class="mini-time" id="miniDur">0:00</span>
+            <button class="mini-shuffle glow" id="miniShuffle" aria-pressed="false" aria-label="Shuffle: off"
+                data-tip="Shuffle off">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                    <path
+                        d="M10.59 9.17 5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z" />
+                </svg>
+            </button>
         </div>
     </div>
 
@@ -2871,9 +2861,9 @@
                 if (current === p) syncMiniProgress();
             });
             audio.addEventListener("play", () => {
-    if (replayOnce && replayOnce !== p) replayOnce = null;
-    logPlay(p); current = p; refreshNowPlaying();
-});
+                if (replayOnce && replayOnce !== p) replayOnce = null;
+                logPlay(p); current = p; refreshNowPlaying();
+            });
             audio.addEventListener("pause", refreshNowPlaying);
             audio.addEventListener("ended", () => {
                 if (repeatMode === "one" || replayOnce === p) { replayOnce = null; lastLogged = null; audio.currentTime = 0; audio.play().catch(() => { }); return; } const keepGoing = autoplay || repeatMode === "all";
@@ -3386,7 +3376,9 @@
             tipEl.textContent = text;
             const r = anchor.getBoundingClientRect(), w = tipEl.offsetWidth, h = tipEl.offsetHeight;
             tipEl.style.left = Math.min(Math.max(8, r.left + r.width / 2 - w / 2), innerWidth - w - 8) + "px";
-            tipEl.style.top = Math.max(8, r.top - h - 10) + "px";
+            // buttons inside the mini player: the label sits above the whole mini player, not on top of it
+            const topEdge = anchor.closest(".mini") ? mini.getBoundingClientRect().top : r.top;
+            tipEl.style.top = Math.max(8, topEdge - h - 10) + "px";
             tipEl.classList.add("show");
             if (ms) tipTimer = setTimeout(hideTip, ms);
         }
@@ -4446,7 +4438,6 @@
         const BRAND_PARTS = ".brand .logo-wrap, .brand .brand-main";   // the logo and the heading bounce on their own
         document.addEventListener("click", e => {
             if (!e.target.closest) return;
-            if (e.target.closest(".card-wave")) return;
             const brandPart = e.target.closest(BRAND_PARTS);
             // inside the brand link: bounce only the part that was clicked (nothing if the click was in the gap between them)
             let el = brandPart || (e.target.closest(".brand") ? null : e.target.closest(BOUNCE_SEL));

@@ -2,6 +2,7 @@
 <html lang="en">
 
 <head>
+    <!-- Into The MusicVerse -->
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <title>Into The MusicVerse</title>
@@ -1456,6 +1457,45 @@
             color: rgba(255, 255, 255, .7);
         }
 
+        .q-chips {
+            flex: 0 0 auto;
+            display: flex;
+            gap: 8px;
+            padding: 2px 14px 10px;
+            overflow-x: auto;
+            overscroll-behavior-x: contain;
+            scrollbar-width: none;
+        }
+
+        .q-chips::-webkit-scrollbar {
+            display: none;
+        }
+
+        .q-chip {
+            flex: 0 0 auto;
+            max-width: 190px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            padding: 6px 13px;
+            border: none;
+            border-radius: 7px;
+            background: var(--chip);
+            color: var(--text);
+            font-size: 13px;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: background .2s;
+        }
+
+        .q-chip:hover {
+            background: rgba(255, 255, 255, .18);
+        }
+
+        .q-chip.active {
+            background: #fff;
+            color: #000;
+        }
+
         /* ===== Glass look shared by menus, pages and dialogs (follows the song colours, or the logo colours) ===== */
         [hidden] {
             display: none !important;
@@ -2537,6 +2577,8 @@
                 <button class="q-icon glow" id="qClose" aria-label="Close queue">&times;</button>
             </div>
         </div>
+        <div class="q-chips" id="qChips" role="tablist" aria-label="Queue genres"></div>
+
         <div class="q-body">
             <ul class="q-list" id="qList"></ul>
             <p class="q-empty" id="qEmpty" hidden>The queue is empty.</p>
@@ -2660,7 +2702,7 @@
         const NEWEST_AT_TOP = true;
 
         /* Genres that always come first (right after "All"), in this order */
-        const PINNED_TAGS = ["16D", "8D"];
+        const PINNED_TAGS = [];
 
         /* The most genre chips shown after "All" (the pinned genres count too). The genres with the most songs are kept. */
         const MAX_CATEGORIES = 10;
@@ -2829,12 +2871,11 @@
                 if (current === p) syncMiniProgress();
             });
             audio.addEventListener("play", () => {
-                logPlay(p); current = p; refreshNowPlaying();
-                audio.addEventListener("play", () => { if (replayOnce && replayOnce !== p) replayOnce = null; logPlay(p); current = p; refreshNowPlaying(); });
-            });
+    if (replayOnce && replayOnce !== p) replayOnce = null;
+    logPlay(p); current = p; refreshNowPlaying();
+});
             audio.addEventListener("pause", refreshNowPlaying);
             audio.addEventListener("ended", () => {
-                console.log("ended", { autoplay, repeatMode, shuffle, queueScope });
                 if (repeatMode === "one" || replayOnce === p) { replayOnce = null; lastLogged = null; audio.currentTime = 0; audio.play().catch(() => { }); return; } const keepGoing = autoplay || repeatMode === "all";
                 const nextInQueue = queue[queue.indexOf(p) + 1];
                 let next = null;
@@ -2937,7 +2978,7 @@
             setBackground(current ? current.bg : LOGO_BG);
             if (current) document.documentElement.style.setProperty("--accent", `color-mix(in srgb, ${current.accent} 60%, #fff)`);
             else document.documentElement.style.removeProperty("--accent");
-            // Tab title follows the mini player: its song (▶ playing, ⏸ paused), or the site name when the mini player is hidden
+            // Tab title follows the mini player: its song (▶Song playing), or the site name when the mini player is hidden
             document.title = current ? `${playing ? "▶ " : ""}${current.title} · ${BASE_TITLE}` : BASE_TITLE;
             document.documentElement.style.setProperty("--tint", current ? tintFor(current) : LOGO_TINT);
             updateMini(playing);
@@ -3001,31 +3042,21 @@
             const q = searchInput.value.trim().toLowerCase();
             return q ? "@q:" + q : activeCategory;
         }
+        const shuffled = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[a[i], a[j]] = [a[j], a[i]]; } return a; };
 
         // Playing a card while a different chip is selected rebuilds the queue from that chip's songs
         function applyScope(p) {
             const scope = activeScope();
-            if (scope === queueScope && queue.includes(p)) return false;   // queue already matches
+            if (scope === queueScope && queue.includes(p)) return false;
             const wasShuffle = shuffle;
+            if (wasShuffle) shuffle = false;
             queueScope = scope;
             queue = scopeSongs(scope);
             if (!queue.includes(p)) queue.push(p);
-            renderQueue();
-            if (wasShuffle) { current = p; setShuffle(true); }
+            if (wasShuffle) { current = p; setShuffle(true); } else renderQueue();
             return true;
-            const shuffled = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[a[i], a[j]] = [a[j], a[i]]; } return a; };
         }
-        // Autoplay: when the queue is over, pick a song that shares genres with the last one and was not played a moment ago
-        function pickSimilar(from) {
-            const recent = playLog.slice(0, 3).map(h => h.key);
-            let pool = scopeSongs(queueScope).filter(x => x !== from);
-            if (!pool.length) return null;   // no other song in this genre: stop instead of jumping to another genre
-            const fresh = pool.filter(x => !recent.includes(x.key));
-            if (fresh.length) pool = fresh;
-            if (!pool.length) return null;
-            const score = x => x.tags.filter(t => from.tags.includes(t)).length + Math.random() * 0.5;
-            return pool.map(x => [score(x), x]).sort((a, b) => b[0] - a[0])[0][1];
-        }
+
         // The queue is over: build the next round and return the song to start with.
         // Repeat all  -> loops the current queue.
         // Otherwise   -> refills the queue from the genre / playlist it was started from.
@@ -3109,8 +3140,42 @@
             markQueue();
         }
 
+        const qChips = document.getElementById("qChips");
+        let qChipsKey = "";
+
+        // "All", then the playing song's genres (pinned until the song changes), then every other genre by ranking
+        function renderQueueChips() {
+            const pinned = current ? current.tags : [];
+            const rest = [...new Set(players.flatMap(p => p.tags))]
+                .filter(t => !pinned.includes(t))
+                .sort((a, b) => (rank.chip[b] || 0) - (rank.chip[a] || 0));
+            const items = [{ id: "All", label: "All" },
+            ...pinned.map(t => ({ id: t, label: t, pin: true })),
+            ...rest.map(t => ({ id: t, label: t }))];
+            const key = items.map(i => i.id).join("|") + "#" + queueScope;
+            if (key === qChipsKey) return;
+            qChipsKey = key;
+            const left = qChips.scrollLeft;
+            qChips.innerHTML = items.map(i =>
+                `<button class="q-chip glow${i.pin ? " pin" : ""}${i.id === queueScope ? " active" : ""}" role="tab" data-cat="${esc(i.id)}">${esc(i.label)}</button>`).join("");
+            qChips.scrollLeft = left;
+        }
+
+        // Picking a chip rebuilds the queue from that genre; the playing song stays in it
+        function setQueueScope(scope) {
+            if (scope === queueScope) return;
+            const wasShuffle = shuffle;
+            if (wasShuffle) shuffle = false;           // so setShuffle(true) below runs again on the new list
+            queueScope = scope;
+            let list = scopeSongs(scope);
+            if (current && !list.includes(current)) list = [current, ...list];
+            queue = list;
+            if (wasShuffle) setShuffle(true); else renderQueue();
+        }
+
         // Highlights the current song (and its equalizer while it plays)
         function markQueue(playing = players.find(p => !p.audio.paused)) {
+            renderQueueChips();
             const ci = queue.indexOf(current);
             queueEl.querySelectorAll(".q-item").forEach(li => {
                 const p = players[+li.dataset.id];
@@ -3137,18 +3202,34 @@
         function closeQueue() { queueEl.classList.remove("open"); }
         function toggleQueue() { queueEl.classList.contains("open") ? closeQueue() : openQueue(); }
 
-        // Queue open: a click on empty space or anywhere outside it only closes the queue (the click underneath is ignored)
+        // Queue open: pressing anywhere outside closes it, and that press goes nowhere else
+        let swallow = false, swallowTimer = 0;
+        const OK_INSIDE = ".queue, .mini, #popMenu, #modal, #tip, .nudge";
+        const isOutside = e => (queueEl.classList.contains("open") || swallow) && !e.target.closest(OK_INSIDE);
+        ["pointerdown", "mousedown", "touchstart", "pointerup", "mouseup", "touchend"].forEach(type =>
+            document.addEventListener(type, e => {
+                if (!isOutside(e)) return;
+                e.stopImmediatePropagation();
+                if (type === "pointerdown" && queueEl.classList.contains("open")) {
+                    closeQueue();
+                    swallow = true;
+                    clearTimeout(swallowTimer);
+                    swallowTimer = setTimeout(() => { swallow = false; }, 600);
+                }
+            }, true));
         document.addEventListener("click", e => {
-            if (!queueEl.classList.contains("open")) return;
-            if (e.target.closest(".queue, .mini, #popMenu, #modal, #tip, .nudge")) return;
-            closeQueue();
-            e.stopPropagation();
+            if (!isOutside(e)) return;
+            if (queueEl.classList.contains("open")) closeQueue();
+            swallow = false;
+            e.stopImmediatePropagation();
             e.preventDefault();
         }, true);
         document.addEventListener("keydown", e => { if (e.key === "Escape") closeQueue(); });
 
         // Buttons in the panel, and clicking a row to play it
         queueEl.addEventListener("click", e => {
+            const qc = e.target.closest(".q-chip");
+            if (qc) { setQueueScope(qc.dataset.cat); return; }
             if (e.target.closest("#qAuto")) { setAutoplay(!autoplay); return; }
             if (e.target.closest("#qClose")) { closeQueue(); return; }
             if (e.target.closest("#qClear")) { queue = current ? [current] : []; renderQueue(); return; }
@@ -3156,7 +3237,7 @@
             if (!li || e.target.closest(".q-handle")) return;
             const p = players[+li.dataset.id];
             // a row under "Not in queue": tapping the name, the art or the + adds it
-            if (li.classList.contains("out")) { queue.push(p); renderQueue(); toast(`Added "${p.title}" to the queue`, p); return; }
+            if (li.classList.contains("out")) { queue.push(p); renderQueue(); return; }
             // the × on a queued row removes it (the playing song stays)
             if (e.target.closest(".q-act")) { if (p !== current) queue.splice(queue.indexOf(p), 1); renderQueue(); return; }
             if (p === current) p.toggle(); else p.playNow();   // the current song pauses/resumes, any other starts
@@ -3247,7 +3328,7 @@
             shuffle = on;
             if (on) {
                 unshuffled = queue.slice();
-                const rest = queue.filter(p => p !== current);
+                const rest = shuffled(queue.filter(p => p !== current));
                 queue = queue.includes(current) ? [current, ...rest] : rest;
             } else {
                 const kept = unshuffled.filter(p => queue.includes(p));       // original order
@@ -3608,6 +3689,7 @@
             popEl._anchor = anchor;
             popEl._t = Date.now();
             popEl.style.backgroundImage = song ? tintFor(song) : "";   // a song's menu uses that song's colours, others use the current theme
+            if (window.mvPaletteFor) mvPaletteFor(popEl, song);
             popEl.innerHTML = items.map((it, i) =>
                 `<button class="pm-item${it.active ? " on" : ""}" role="menuitem" data-i="${i}">${it.icon || ""}<span>${esc(it.label)}</span></button>`).join("");
             const r = anchor.getBoundingClientRect(), w = popEl.offsetWidth, h = popEl.offsetHeight;
@@ -3692,7 +3774,7 @@
 
         function playNext(p) {
             if (!current) { p.playNow(); return; }
-            if (p === current) { replayOnce = p; toast(`"${p.title}" will play again next`, p); return; }
+            if (p === current) { replayOnce = p; toast(`"${p.title}" will play next`, p); return; }
             replayOnce = null;
             const i = queue.indexOf(p);
             if (i >= 0) queue.splice(i, 1);
@@ -4156,17 +4238,6 @@
             });
         }
 
-        function openAbout() {
-            openModal({
-                title: "About",
-                html: `<p class="about-title">${esc(ABOUT.title)}</p>
-                       <p class="modal-sub" style="white-space:normal">${esc(ABOUT.text)}</p>
-                       <div class="about-links">${ABOUT.links.map(l =>
-                    `<a class="about-link" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer"><span>${esc(l.label)}</span>${ICONS.external}</a>`).join("")}</div>`,
-                actions: [{ label: "Close", primary: true }]
-            });
-        }
-
         /* ===== Mini pop-ups (small cards in the bottom-left corner) =====
            Both close by themselves after a few seconds (they pause while the mouse is over them) and have a close button.
            Set enabled to false to turn one off. "repeatHours" = how long before the same pop-up may appear again in this browser. */
@@ -4378,7 +4449,15 @@
             if (e.target.closest(".card-wave")) return;
             const brandPart = e.target.closest(BRAND_PARTS);
             // inside the brand link: bounce only the part that was clicked (nothing if the click was in the gap between them)
-            const el = brandPart || (e.target.closest(".brand") ? null : e.target.closest(BOUNCE_SEL));
+            let el = brandPart || (e.target.closest(".brand") ? null : e.target.closest(BOUNCE_SEL));
+            // anything inside a music card bounces the whole card, except the tags and the hamburger, which keep their own bounce
+            if (el && !brandPart && !el.matches(".card, .tag, .art-menu") && el.closest(".card")) el = el.closest(".card");
+            // clicking the mini player's name, art or empty area (the click that opens or closes the queue) bounces the whole mini player;
+            // its own buttons (play, next, volume...) and sliders keep their own bounce
+            if (e.target.closest(".mini") && !e.target.closest("button, input, .vol-pop")) {
+                if (justSwiped) return;   // a swipe is not a click
+                el = mini;
+            }
             if (!el || el.disabled) return;
             const cls = brandPart ? "bounce" : (el.offsetWidth > 220 ? "bounce-soft" : "bounce");   // big cards bounce less
             el.classList.remove("bounce", "bounce-soft");
@@ -4775,6 +4854,7 @@
     </script>
     <script src="landing.js"></script>
     <script src="m3-expressive.js"></script>
+    <script src="translucent.js"></script>
     <script src="open-shared-song.js"></script>
     <script src="share-pages.js"></script>
 </body>

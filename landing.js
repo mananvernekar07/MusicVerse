@@ -22,8 +22,7 @@
 
     /* ---------- styles (same palette as the site) ---------- */
     var css = `
-body.landing-open { overflow: hidden; }
-
+html.landing-open, body.landing-open { overflow: hidden !important; overscroll-behavior: none; }
 .landing {
     position: fixed; inset: 0; height: 100vh; height: 100dvh; z-index: 130;
     display: grid; place-items: center; overflow: hidden;
@@ -147,6 +146,7 @@ body.landing-open { overflow: hidden; }
         '<p class="landing-note">' + esc(CONTENT.note) + '</p>' +
         '</div>';
     document.body.appendChild(el);
+    ["wheel", "touchmove"].forEach(function (t) { el.addEventListener(t, function (e) { e.preventDefault(); }, { passive: false }); });
     var card = document.getElementById("landingCard");
 
     /* ---------- fit: the whole card is always visible, on any screen shape ---------- */
@@ -182,6 +182,7 @@ body.landing-open { overflow: hidden; }
         if (!el.hidden) return;
         el.hidden = false;
         document.body.classList.add("landing-open");
+        document.documentElement.classList.add("landing-open");
         pageParts().forEach(function (p) { p.inert = true; });
         fit();
         requestAnimationFrame(function () { requestAnimationFrame(function () { el.classList.add("in"); }); });
@@ -192,6 +193,7 @@ body.landing-open { overflow: hidden; }
         if (el.hidden || el.classList.contains("leaving")) return;
         el.classList.add("leaving");
         document.body.classList.remove("landing-open");
+        document.documentElement.classList.remove("landing-open");
         pageParts().forEach(function (p) { p.inert = false; });
         if (typeof siteSeconds !== "undefined") siteSeconds = 0;   // the "Subscribe" pop-up counts from now, not from the landing page
         setTimeout(function () {

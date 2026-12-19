@@ -102,10 +102,10 @@ body, button, input { font-family: "Roboto Flex", "Open Sans", system-ui, sans-s
 .vol-pop .vol-slider { height: 16px; }
 .mini-progress::-webkit-slider-thumb, .vol-pop .vol-slider::-webkit-slider-thumb {
     width: 5px; height: 28px; margin-top: -8px; border-radius: 3px; background: var(--m-primary);
-    box-shadow: 0 0 0 4px var(--m-container-high); transition: width .2s var(--spring); }
+    box-shadow: none; transition: width .2s var(--spring); }
 .vol-pop .vol-slider::-webkit-slider-thumb { height: 32px; margin-top: -8px; }
 .mini-progress::-moz-range-thumb, .vol-pop .vol-slider::-moz-range-thumb {
-    width: 5px; height: 28px; border-radius: 3px; background: var(--m-primary); border: 0; box-shadow: 0 0 0 4px var(--m-container-high); }
+    width: 5px; height: 28px; border-radius: 3px; background: var(--m-primary); border: 0; box-shadow: none; }
 .mini-progress:active::-webkit-slider-thumb, .vol-slider:active::-webkit-slider-thumb { width: 3px; }
 .vol-pop { border-radius: 28px; }
 
@@ -115,6 +115,10 @@ body, button, input { font-family: "Roboto Flex", "Open Sans", system-ui, sans-s
 .q-item.current .q-artist { color: var(--m-on-primary-container); opacity: .8; }
 .q-art, .pr-art { border-radius: 14px; }
 .q-item.dragging { background: var(--m-container-highest); }
+.q-chip { border-radius: 12px; background: var(--m-container-highest); color: var(--m-on-surface-variant); font-weight: 500; padding: 8px 16px;
+    transition: border-radius .35s var(--spring), background .3s, color .3s; }
+.q-chip:hover { background: color-mix(in srgb, var(--m-on-surface) 12%, var(--m-container-highest)); }
+.q-chip.active { border-radius: 999px; background: var(--m-primary-container); color: var(--m-on-primary-container); font-weight: 700; }
 .q-switch { width: 34px; height: 20px; background: var(--m-container-highest); box-shadow: inset 0 0 0 2px var(--m-outline); }
 .q-switch::after { top: 4px; left: 4px; width: 12px; height: 12px; background: var(--m-outline); transition: transform .3s var(--spring), width .2s, height .2s; }
 .q-auto[aria-checked="true"] .q-switch { background: var(--m-primary); box-shadow: none; }
@@ -133,7 +137,7 @@ body, button, input { font-family: "Roboto Flex", "Open Sans", system-ui, sans-s
   .mini-controls .mini-play { width: 44px; height: 44px; }
   .q-act, .q-icon { width: 40px; height: 40px; }
   .q-handle { width: 36px; height: 44px; }
-  .chip { padding: 10px 16px; }
+  .chip, .q-chip { padding: 10px 16px; }
   .sh-x { width: 36px; height: 36px; }
 }
   
@@ -237,10 +241,9 @@ html, body { overflow-x: hidden; overflow-x: clip; }
     }
     function hsl(h, s, l) { return "hsl(" + Math.round(h % 360) + " " + Math.round(s * 100) + "% " + Math.round(l * 100) + "%)"; }
 
-    function applyM3() {
-        var seed = (typeof current !== "undefined" && current && current.grad) ? current.grad[0] : LOGO_SEED;
+    function palette(seed) {
         var hs = toHsl(parse(seed)), h = hs[0], s = Math.max(.18, Math.min(.8, hs[1]));
-        var v = {
+        return {
             "primary": hsl(h, s, .78), "on-primary": hsl(h, s * .8, .16),
             "primary-container": hsl(h, s * .75, .30), "on-primary-container": hsl(h, .9, .9),
             "secondary-container": hsl(h, Math.min(s, .3), .27), "on-secondary-container": hsl(h, .3, .9),
@@ -249,9 +252,22 @@ html, body { overflow-x: hidden; overflow-x: clip; }
             "container-highest": hsl(h, .18, .2), "on-surface": hsl(h, .12, .91),
             "on-surface-variant": hsl(h, .1, .76), "outline": hsl(h, .08, .56), "track": hsl(h, .2, .32)
         };
+    }
+
+    function applyM3() {
+        var seed = (typeof current !== "undefined" && current && current.grad) ? current.grad[0] : LOGO_SEED;
+        var v = palette(seed);
         var root = document.documentElement.style;
         Object.keys(v).forEach(function (k) { root.setProperty("--m-" + k, v[k]); });
     }
+
+    // gives one element (the card menu) a song's palette; with no song it follows the page again
+    window.mvPaletteFor = function (el, song) {
+        var v = song && song.grad ? palette(song.grad[0]) : null;
+        roles.forEach(function (k) {
+            if (v) el.style.setProperty("--m-" + k, v[k]); else el.style.removeProperty("--m-" + k);
+        });
+    };
 
     /* hook into the player: recolour whenever the current song changes */
     if (typeof refreshNowPlaying === "function") {
@@ -286,6 +302,7 @@ html, body { overflow-x: hidden; overflow-x: clip; }
             requestAnimationFrame(frame);
             var w = wrap.clientWidth, h = wrap.clientHeight;
             if (!w || document.hidden) return;
+            if (!mini.classList.contains("show")) return;
             var dt = Math.min(50, t - last) / 1000; last = t;
             var playing = mini.classList.contains("playing") && !calm.matches;
             amp += ((playing ? AMP : 0) - amp) * Math.min(1, dt * 6);   // eases between wavy and flat
@@ -418,6 +435,7 @@ html, body { overflow-x: hidden; overflow-x: clip; }
         function frame(t) {
             requestAnimationFrame(frame);
             if (document.hidden) return;
+            if (typeof current !== "undefined" && !current && (!landing || landing.hidden)) return;
             var dt = Math.min(50, t - last) / 1000; last = t;
             var color = getComputedStyle(document.documentElement).getPropertyValue("--m-primary");
             var cur = (typeof current !== "undefined") ? current : null;

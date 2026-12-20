@@ -1898,6 +1898,7 @@
             bottom: calc(var(--mini-gap) + 100px + env(safe-area-inset-bottom));
             z-index: 160;
             max-width: calc(100% - 32px);
+            width: max-content;
             padding: 10px 18px;
             border-radius: 999px;
             font-size: 13px;
@@ -2814,19 +2815,48 @@
                     <p class="artist"><span class="marquee"><span class="marquee-track"><span class="mq">${artists}</span></span></span></p>                </div>`;
         }
 
+        /* The next song in the queue is downloaded while the current one plays and played from memory,
+           so it can't run dry when Android throttles the network in the background */
+        const blobCache = new Map();   // song url -> blob: url (null while it downloads)
+        let activeUrl = "";
+        function prefetchSong(p) {
+            const url = p && p.audio._url;
+            if (!url || blobCache.has(url)) return;
+            blobCache.set(url, null);
+            fetch(url).then(r => { if (!r.ok) throw 0; return r.blob(); }).then(b => {
+                blobCache.set(url, URL.createObjectURL(b));
+                for (const [k, v] of blobCache) {            // keep only a few in memory
+                    if (blobCache.size <= 3) break;
+                    if (k === url || k === activeUrl) continue;
+                    if (v) URL.revokeObjectURL(v);
+                    blobCache.delete(k);
+                }
+            }).catch(() => blobCache.delete(url));
+        }
+        function prefetchNext() {
+            if (!current) return;
+            const i = queue.indexOf(current);
+            prefetchSong(queue[i + 1] || (repeatMode === "all" ? queue[0] : null));
+        }
+
         /* One shared <audio> element for all songs. Each song gets a "voice" that acts like its own audio element,
            so playback keeps going when a song ends in the background (Android) */
         const sharedAudio = new Audio();
         sharedAudio.preload = "auto";
         let activeVoice = null;
+
         ["loadedmetadata", "timeupdate", "play", "pause", "ended"].forEach(type =>
-            sharedAudio.addEventListener(type, () => { if (activeVoice) activeVoice._t.dispatchEvent(new Event(type)); }));
+            sharedAudio.addEventListener(type, () => {
+                if (activeVoice) activeVoice._t.dispatchEvent(new Event(type));
+                if (type === "play") prefetchNext();
+            }));
 
         function makeVoice(src) {
             const url = new URL(src, location.href).href;
             let pendingTime = 0;
             const v = {
                 _t: new EventTarget(),
+                _url: url,
                 addEventListener(...a) { v._t.addEventListener(...a); },
                 get paused() { return activeVoice === v ? sharedAudio.paused : true; },
                 get ended() { return activeVoice === v ? sharedAudio.ended : false; },
@@ -2839,7 +2869,8 @@
                 play() {
                     if (activeVoice !== v) {
                         activeVoice = v;
-                        sharedAudio.src = url;
+                        activeUrl = url;
+                        sharedAudio.src = blobCache.get(url) || url;   // from memory if it was already downloaded
                         if (pendingTime) sharedAudio.currentTime = pendingTime;
                     }
                     return sharedAudio.play();
@@ -2902,9 +2933,9 @@
             }
             p.toggle = toggle;
             p.playNow = () => {
-                players.forEach(o => { if (o !== p) resetPlayer(o); });
                 ensureInQueue(p);
-                audio.play().catch(() => { });
+                audio.play().catch(() => { });   // start first, so the old song's reset below can't pause the shared element
+                players.forEach(o => { if (o !== p) resetPlayer(o); });
             };
             // Card click: always start this song from the beginning (and switch the queue to the open genre / playlist / search)
             function restartNow() {
@@ -3751,16 +3782,21 @@
 
         const toastEl = document.getElementById("toast");
         let toastTimer;
+        function placeToast() {
+            // sit just above the queue (if open) or the mini player, never on top of them
+            const anchor = queueEl.classList.contains("open") ? queueEl : (mini.classList.contains("show") ? mini : null);
+            if (!anchor) { toastEl.style.top = ""; toastEl.style.bottom = ""; return; }   // no player: default position from the CSS
+            const top = anchor.getBoundingClientRect().top - toastEl.offsetHeight - 12;
+            toastEl.style.bottom = "auto";
+            toastEl.style.top = Math.max(8, top) + "px";
+        }
         function toast(msg, song) {
             const s = current || song;   // the mini player's song; if none is showing yet, the song about to play
             toastEl.style.backgroundImage = s ? tintFor(s) : "";   // frosted glass in the mini player's colours (or the current theme)
             toastEl.textContent = msg;
-            // sit just above the queue (if open) or the mini player, never on top of them
-            const anchor = queueEl.classList.contains("open") ? queueEl : (mini.classList.contains("show") ? mini : null);
-            if (anchor) {
-                const vh = document.documentElement.clientHeight;
-                toastEl.style.bottom = (vh - anchor.getBoundingClientRect().top + 12) + "px";
-            } else toastEl.style.bottom = "";   // no mini player: use the default position from the CSS
+            placeToast();
+            requestAnimationFrame(placeToast);
+            setTimeout(placeToast, 450);   // the mini player pops in with a little overshoot, so measure once more when it settles
             toastEl.classList.add("show");
             clearTimeout(toastTimer);
             toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2200);

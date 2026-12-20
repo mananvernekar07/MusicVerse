@@ -2814,9 +2814,43 @@
                     <p class="artist"><span class="marquee"><span class="marquee-track"><span class="mq">${artists}</span></span></span></p>                </div>`;
         }
 
+        /* One shared <audio> element for all songs. Each song gets a "voice" that acts like its own audio element,
+           so playback keeps going when a song ends in the background (Android) */
+        const sharedAudio = new Audio();
+        sharedAudio.preload = "auto";
+        let activeVoice = null;
+        ["loadedmetadata", "timeupdate", "play", "pause", "ended"].forEach(type =>
+            sharedAudio.addEventListener(type, () => { if (activeVoice) activeVoice._t.dispatchEvent(new Event(type)); }));
+
+        function makeVoice(src) {
+            const url = new URL(src, location.href).href;
+            let pendingTime = 0;
+            const v = {
+                _t: new EventTarget(),
+                addEventListener(...a) { v._t.addEventListener(...a); },
+                get paused() { return activeVoice === v ? sharedAudio.paused : true; },
+                get ended() { return activeVoice === v ? sharedAudio.ended : false; },
+                get readyState() { return activeVoice === v ? sharedAudio.readyState : 0; },
+                get duration() { return activeVoice === v ? sharedAudio.duration : NaN; },
+                get currentTime() { return activeVoice === v ? sharedAudio.currentTime : pendingTime; },
+                set currentTime(t) { if (activeVoice === v) sharedAudio.currentTime = t; else pendingTime = t; },
+                set volume(x) { sharedAudio.volume = x; },
+                set preload(x) { },
+                play() {
+                    if (activeVoice !== v) {
+                        activeVoice = v;
+                        sharedAudio.src = url;
+                        if (pendingTime) sharedAudio.currentTime = pendingTime;
+                    }
+                    return sharedAudio.play();
+                },
+                pause() { if (activeVoice === v) sharedAudio.pause(); }
+            };
+            return v;
+        }
+
         function setupPlayer(card, song) {
-            const audio = new Audio(song.audio);
-            audio.preload = "metadata";
+            const audio = makeVoice(song.audio);
 
             const art = card.querySelector(".art");
             const badge = card.querySelector(".art-badge");
@@ -3721,6 +3755,12 @@
             const s = current || song;   // the mini player's song; if none is showing yet, the song about to play
             toastEl.style.backgroundImage = s ? tintFor(s) : "";   // frosted glass in the mini player's colours (or the current theme)
             toastEl.textContent = msg;
+            // sit just above the queue (if open) or the mini player, never on top of them
+            const anchor = queueEl.classList.contains("open") ? queueEl : (mini.classList.contains("show") ? mini : null);
+            if (anchor) {
+                const vh = document.documentElement.clientHeight;
+                toastEl.style.bottom = (vh - anchor.getBoundingClientRect().top + 12) + "px";
+            } else toastEl.style.bottom = "";   // no mini player: use the default position from the CSS
             toastEl.classList.add("show");
             clearTimeout(toastTimer);
             toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2200);

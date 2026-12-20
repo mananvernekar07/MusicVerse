@@ -2865,7 +2865,7 @@
                 play() {
                     if (activeVoice !== v) {
                         activeVoice = v;
-                        activeUrl = url
+                        sharedAudio.src = url;
                         if (pendingTime) sharedAudio.currentTime = pendingTime;
                     }
                     return sharedAudio.play();
@@ -3779,20 +3779,23 @@
         const toastEl = document.getElementById("toast");
         let toastTimer;
         function placeToast() {
-            // sit just above the queue (if open) or the mini player, never on top of them
-            const anchor = queueEl.classList.contains("open") ? queueEl : (mini.classList.contains("show") ? mini : null);
-            if (!anchor) { toastEl.style.top = ""; toastEl.style.bottom = ""; return; }   // no player: default position from the CSS
-            const top = anchor.getBoundingClientRect().top - toastEl.offsetHeight - 12;
-            toastEl.style.bottom = "auto";
-            toastEl.style.top = Math.max(8, top) + "px";
+            // same bottom reference as the mini player and the queue, so it follows them when Android's address bar moves
+            const root = getComputedStyle(document.documentElement);
+            const gap = parseFloat(root.getPropertyValue("--mini-gap")) || 36;
+            const safe = "env(safe-area-inset-bottom)";
+            let bottom = "";
+            if (queueEl.classList.contains("open"))
+                bottom = `calc(${mini.offsetHeight + gap + 10 + queueEl.offsetHeight + 12}px + ${safe})`;
+            else if (mini.classList.contains("show"))
+                bottom = `calc(${gap + mini.offsetHeight + 12}px + ${safe})`;
+            toastEl.style.top = "auto";
+            toastEl.style.bottom = bottom;   // empty = default position from the CSS
         }
         function toast(msg, song) {
             const s = current || song;   // the mini player's song; if none is showing yet, the song about to play
             toastEl.style.backgroundImage = s ? tintFor(s) : "";   // frosted glass in the mini player's colours (or the current theme)
             toastEl.textContent = msg;
             placeToast();
-            requestAnimationFrame(placeToast);
-            setTimeout(placeToast, 450);   // the mini player pops in with a little overshoot, so measure once more when it settles
             toastEl.classList.add("show");
             clearTimeout(toastTimer);
             toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2200);

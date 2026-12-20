@@ -196,12 +196,24 @@ Shapes, radii and the dynamic colours from the song stay exactly as they are. */
 }
 .topbar.compact { padding-top: 8px; padding-bottom: 8px; }
 
+/* touch screens: no sticky hover circle on mini player buttons, but a quick press highlight instead */
+@media (hover: none) {
+    .mini-controls button:hover { background: transparent; }
+    .mini-controls .mini-play:hover { background: var(--m-primary); }
+    .mini-seek .mini-shuffle:not([aria-pressed="true"]):hover,
+    .mini-seek .mini-repeat[data-mode="off"]:hover { background: transparent; }
+
+    .mini-controls button:not(.mini-play):active,
+    .mini-seek .mini-shuffle:not([aria-pressed="true"]):active,
+    .mini-seek .mini-repeat[data-mode="off"]:active {
+        background: color-mix(in srgb, var(--m-on-surface) 12%, transparent);
+    }
+}
+
 /* chip row stays inside the header padding, so chips never cross the rounded corners */
 .topbar .chips {
-    margin: -8px 0;      /* keep the vertical room for the glow, drop the sideways overshoot */
+    margin: -8px 0;
     padding: 8px 0;
-    -webkit-mask-image: linear-gradient(90deg, transparent, #000 12px, #000 calc(100% - 12px), transparent);
-    mask-image: linear-gradient(90deg, transparent, #000 12px, #000 calc(100% - 12px), transparent);
 }
 
 /* header icon buttons: same look as the mini player buttons */

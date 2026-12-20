@@ -2846,34 +2846,13 @@
         let activeVoice = null;
 
         ["loadedmetadata", "timeupdate", "play", "pause", "ended"].forEach(type =>
-            sharedAudio.addEventListener(type, () => {
-                if (activeVoice) activeVoice._t.dispatchEvent(new Event(type));
-                if (type === "play") prefetchNext();
-            }));
-
-        /* Watchdog (Android): if the song is "playing" but Chrome stops decoding audio, reload it at the same spot */
-        let lastDecoded = -1, stuckTicks = 0, lastRecover = 0;
-        setInterval(() => {
-            const a = sharedAudio;
-            if (a.paused || a.ended || !activeVoice || a.readyState < 3 || a.webkitAudioDecodedByteCount === undefined) { stuckTicks = 0; lastDecoded = -1; return; }
-            const d = a.webkitAudioDecodedByteCount;
-            stuckTicks = (d === lastDecoded) ? stuckTicks + 1 : 0;
-            lastDecoded = d;
-            if (stuckTicks >= 3 && Date.now() - lastRecover > 8000) {
-                lastRecover = Date.now(); stuckTicks = 0;
-                const t = a.currentTime, src = a.src;
-                a.src = src;
-                a.load();
-                a.addEventListener("loadedmetadata", () => { a.currentTime = t; a.play().catch(() => { }); }, { once: true });
-            }
-        }, 1000);
+            sharedAudio.addEventListener(type, () => { if (activeVoice) activeVoice._t.dispatchEvent(new Event(type)); }));
 
         function makeVoice(src) {
             const url = new URL(src, location.href).href;
             let pendingTime = 0;
             const v = {
                 _t: new EventTarget(),
-                _url: url,
                 addEventListener(...a) { v._t.addEventListener(...a); },
                 get paused() { return activeVoice === v ? sharedAudio.paused : true; },
                 get ended() { return activeVoice === v ? sharedAudio.ended : false; },
@@ -2886,8 +2865,7 @@
                 play() {
                     if (activeVoice !== v) {
                         activeVoice = v;
-                        activeUrl = url;
-                        sharedAudio.src = blobCache.get(url) || url;   // from memory if it was already downloaded
+                        activeUrl = url
                         if (pendingTime) sharedAudio.currentTime = pendingTime;
                     }
                     return sharedAudio.play();
@@ -2954,6 +2932,7 @@
                 audio.play().catch(() => { });   // start first, so the old song's reset below can't pause the shared element
                 players.forEach(o => { if (o !== p) resetPlayer(o); });
             };
+
             // Card click: always start this song from the beginning (and switch the queue to the open genre / playlist / search)
             function restartNow() {
                 applyScope(p);

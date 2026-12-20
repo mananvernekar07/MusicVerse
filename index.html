@@ -2851,6 +2851,23 @@
                 if (type === "play") prefetchNext();
             }));
 
+        /* Watchdog (Android): if the song is "playing" but Chrome stops decoding audio, reload it at the same spot */
+        let lastDecoded = -1, stuckTicks = 0, lastRecover = 0;
+        setInterval(() => {
+            const a = sharedAudio;
+            if (a.paused || a.ended || !activeVoice || a.readyState < 3 || a.webkitAudioDecodedByteCount === undefined) { stuckTicks = 0; lastDecoded = -1; return; }
+            const d = a.webkitAudioDecodedByteCount;
+            stuckTicks = (d === lastDecoded) ? stuckTicks + 1 : 0;
+            lastDecoded = d;
+            if (stuckTicks >= 3 && Date.now() - lastRecover > 8000) {
+                lastRecover = Date.now(); stuckTicks = 0;
+                const t = a.currentTime, src = a.src;
+                a.src = src;
+                a.load();
+                a.addEventListener("loadedmetadata", () => { a.currentTime = t; a.play().catch(() => { }); }, { once: true });
+            }
+        }, 1000);
+
         function makeVoice(src) {
             const url = new URL(src, location.href).href;
             let pendingTime = 0;

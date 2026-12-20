@@ -196,6 +196,14 @@ Shapes, radii and the dynamic colours from the song stay exactly as they are. */
 }
 .topbar.compact { padding-top: 8px; padding-bottom: 8px; }
 
+/* chip row stays inside the header padding, so chips never cross the rounded corners */
+.topbar .chips {
+    margin: -8px 0;      /* keep the vertical room for the glow, drop the sideways overshoot */
+    padding: 8px 0;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 12px, #000 calc(100% - 12px), transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 12px, #000 calc(100% - 12px), transparent);
+}
+
 /* header icon buttons: same look as the mini player buttons */
 .topbar .nav-toggle, .topbar .account-toggle, .topbar .search-toggle {
     width: 40px; height: 40px;

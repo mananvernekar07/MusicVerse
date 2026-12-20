@@ -5,24 +5,25 @@
     <!-- Into The MusicVerse -->
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-<title>Into The MusicVerse</title>
-<meta name="description"
-    content="Listen to Indian indie, pop and fusion songs in immersive 16D and 8D audio. Free, no sign-up, with playlists and smart search. Best with headphones.">
-<link rel="canonical" href="https://musicverse0007.web.app/">
-<meta name="theme-color" content="#1d1f21">
+    <title>Into The MusicVerse</title>
+    <meta name="description"
+        content="Listen to Indian indie, pop and fusion songs in immersive 16D and 8D audio. Free, no sign-up, with playlists and smart search. Best with headphones.">
+    <link rel="canonical" href="https://musicverse0007.web.app/">
+    <meta name="theme-color" content="#1d1f21">
 
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="MusicVerse">
-<meta property="og:title" content="MusicVerse: 16D and 8D Audio Songs for Headphones">
-<meta property="og:description"
-    content="Indian indie, pop and fusion songs in immersive 16D and 8D audio. Put on your headphones and press play.">
-<meta property="og:url" content="https://musicverse0007.web.app/">
-<meta property="og:image" content="https://musicverse0007.web.app/og-image.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="MusicVerse">
+    <meta property="og:title" content="MusicVerse: 16D and 8D Audio Songs for Headphones">
+    <meta property="og:description"
+        content="Indian indie, pop and fusion songs in immersive 16D and 8D audio. Put on your headphones and press play.">
+    <meta property="og:url" content="https://musicverse0007.web.app/">
+    <meta property="og:image" content="https://musicverse0007.web.app/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
 
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"MusicVerse","alternateName":"Into The MusicVerse","url":"https://musicverse0007.web.app/"}</script>
+    <script
+        type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"MusicVerse","alternateName":"Into The MusicVerse","url":"https://musicverse0007.web.app/"}</script>
     <link rel="icon" type="image/png" href="logo_tab.png">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -309,10 +310,8 @@
 
         /* Recent searches under the search bar */
         .shist {
-            position: absolute;
-            left: 0;
-            right: 0;
-            top: calc(100% + 6px);
+            position: fixed;
+            z-index: 120;
             max-height: 290px;
             overflow-y: auto;
             padding: 6px;
@@ -4066,7 +4065,15 @@
 
         /* ===== Recent searches (shown under the search bar) ===== */
         const searchHist = document.getElementById("searchHist");
-        function saveSearch(term) {
+        document.body.appendChild(searchHist);   // outside the header, so its blur can see the page behind it
+        function placeSearchHist() {
+            const r = searchInput.getBoundingClientRect();
+            searchHist.style.left = r.left + "px";
+            searchHist.style.width = r.width + "px";
+            searchHist.style.top = (r.bottom + 6) + "px";
+        }
+        addEventListener("resize", () => { if (!searchHist.hidden) placeSearchHist(); });
+        addEventListener("scroll", () => { if (!searchHist.hidden) placeSearchHist(); }, { passive: true }); function saveSearch(term) {
             term = term.trim();
             if (term.length < 2) return;
             searches = [term, ...searches.filter(s => s.toLowerCase() !== term.toLowerCase())].slice(0, 8);
@@ -4081,6 +4088,7 @@
             searchHist.innerHTML = `<div class="sh-head"><span>Recent searches</span><button class="sh-clear" id="shClear">Clear</button></div>`
                 + items.map(s => `<div class="sh-item" data-q="${esc(s)}">${ICONS.history}<span>${esc(s)}</span><button class="sh-x" data-x="${esc(s)}" aria-label="Remove ${esc(s)}">&times;</button></div>`).join("");
             searchHist.hidden = false;
+            placeSearchHist();
         }
         searchInput.addEventListener("focus", renderSearchHist);
         searchInput.addEventListener("blur", () => { saveSearch(searchInput.value); setTimeout(hideSearchHist, 0); });

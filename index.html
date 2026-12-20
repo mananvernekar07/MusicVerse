@@ -5,21 +5,24 @@
     <!-- Into The MusicVerse -->
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-    <title>Into The MusicVerse</title>
-    <meta name="description"
-        content="Into The MusicVerse: immersive 16D and 8D audio and remixes in one place, with smart search, genre filters, playlists and a queue.">
-    <link rel="canonical" href="https://musicverse0007.web.app/">
-    <meta name="theme-color" content="#1d1f21">
-    <meta property="og:type" content="website">
-    <meta property="og:site_name" content="Into The MusicVerse">
-    <meta property="og:title" content="Into The MusicVerse">
-    <meta property="og:description"
-        content="Into The MusicVerse: immersive 16D and 8D audio and remixes in one place, with smart search, genre filters, playlists and a queue.">
-    <meta property="og:url" content="https://musicverse0007.web.app/">
-    <meta property="og:image" content="https://musicverse0007.web.app/logo.png">
-    <meta name="twitter:card" content="summary">
-    <script
-        type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Into The MusicVerse","alternateName":"MusicVerse","url":"https://musicverse0007.web.app/"}</script>
+<title>Into The MusicVerse</title>
+<meta name="description"
+    content="Listen to Indian indie, pop and fusion songs in immersive 16D and 8D audio. Free, no sign-up, with playlists and smart search. Best with headphones.">
+<link rel="canonical" href="https://musicverse0007.web.app/">
+<meta name="theme-color" content="#1d1f21">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MusicVerse">
+<meta property="og:title" content="MusicVerse: 16D and 8D Audio Songs for Headphones">
+<meta property="og:description"
+    content="Indian indie, pop and fusion songs in immersive 16D and 8D audio. Put on your headphones and press play.">
+<meta property="og:url" content="https://musicverse0007.web.app/">
+<meta property="og:image" content="https://musicverse0007.web.app/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"MusicVerse","alternateName":"Into The MusicVerse","url":"https://musicverse0007.web.app/"}</script>
     <link rel="icon" type="image/png" href="logo_tab.png">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -899,6 +902,8 @@
             touch-action: none;
             -webkit-user-select: none;
             user-select: none;
+            /* ===== Queue panel (opens from the mini player) ===== */
+            cursor: pointer;
         }
 
         .mini.swiping {
@@ -988,7 +993,7 @@
             background: rgba(255, 255, 255, .85);
         }
 
-        .mini .i-pause {
+        .i-pause {
             display: none;
         }
 
@@ -1125,11 +1130,6 @@
         .mini-progress::-moz-range-thumb {
             width: 10px;
             height: 10px;
-        }
-
-        /* ===== Queue panel (opens from the mini player) ===== */
-        .mini {
-            cursor: pointer;
         }
 
         .queue {
@@ -3567,7 +3567,6 @@
         const ICONS = {
             info: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>`,
             external: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7zM5 5h6v2H5v12h12v-6h2v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/></svg>`,
-            user: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zm0 2.25c-3.01 0-9 1.51-9 4.5V21h18v-2.25c0-2.99-5.99-4.5-9-4.5z"/></svg>`,
             shuffle: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M10.59 9.17 5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z"/></svg>`,
             next: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 5v14l10-7zM17 5h2.5v14H17z"/></svg>`,
             queueAdd: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-1 9h-4v4h-2v-4H9V9h4V5h2v4h4v2z"/></svg>`,

@@ -30,8 +30,6 @@
         /* ===== 1. Theme and page basics ===== */
         :root {
             --bg: #000;
-            --surface: #212121;
-            --surface-hover: #2c2c2c;
             --text: #fff;
             --text-dim: #aaa;
             --chip: rgba(255, 255, 255, .1);
@@ -1016,10 +1014,6 @@
             color: rgba(255, 255, 255, .85);
         }
 
-        .mini-time:last-child {
-            text-align: right;
-        }
-
         .mini-progress {
             flex: 1;
             min-width: 0;
@@ -1029,11 +1023,6 @@
         /* Repeat button: dimmed = off, lit = repeat all, lit with a "1" = repeat one */
         .mini-repeat[data-mode="off"] {
             opacity: .6;
-        }
-
-        .mini-repeat[data-mode="all"],
-        .mini-repeat[data-mode="one"] {
-            background: rgba(255, 255, 255, .2);
         }
 
         .rep-one {
@@ -1054,10 +1043,6 @@
         /* Shuffle button: dimmed = off, lit = on */
         .mini-shuffle[aria-pressed="false"] {
             opacity: .6;
-        }
-
-        .mini-shuffle[aria-pressed="true"] {
-            background: rgba(255, 255, 255, .2);
         }
 
         /* Volume button and its pop-up slider */
@@ -1140,14 +1125,6 @@
         .mini-progress::-moz-range-thumb {
             width: 10px;
             height: 10px;
-        }
-
-        @media (max-width: 400px) {
-
-            .mini-prev,
-            .mini-next {
-                display: none !important;
-            }
         }
 
         /* ===== Queue panel (opens from the mini player) ===== */
@@ -3133,15 +3110,48 @@
         const qChips = document.getElementById("qChips");
         let qChipsKey = "";
 
+        // Drag a row sideways with the mouse (touch screens already swipe). A drag never counts as a click on a chip.
+        function dragScroll(el) {
+            el.addEventListener("mousedown", e => {
+                if (e.button !== 0 || el.scrollWidth <= el.clientWidth) return;
+                const startX = e.clientX, startLeft = el.scrollLeft;
+                let moved = false;
+                const move = ev => {
+                    const dx = ev.clientX - startX;
+                    if (!moved && Math.abs(dx) > 4) { moved = true; el.style.scrollSnapType = "none"; }
+                    if (moved) el.scrollLeft = startLeft - dx;
+                };
+                const up = () => {
+                    document.removeEventListener("mousemove", move);
+                    document.removeEventListener("mouseup", up);
+                    el.style.scrollSnapType = "";
+                    if (moved) {
+                        const stop = ev => { ev.stopPropagation(); ev.preventDefault(); };
+                        el.addEventListener("click", stop, { capture: true, once: true });
+                        setTimeout(() => el.removeEventListener("click", stop, true), 0);
+                    }
+                };
+                document.addEventListener("mousemove", move);
+                document.addEventListener("mouseup", up);
+            });
+        }
+        dragScroll(chipsEl);
+        dragScroll(qChips);
+
         // "All", then the playing song's genres (pinned until the song changes), then every other genre by ranking
         function renderQueueChips() {
             const pinned = current ? current.tags : [];
             const rest = [...new Set(players.flatMap(p => p.tags))]
                 .filter(t => !pinned.includes(t))
                 .sort((a, b) => (rank.chip[b] || 0) - (rank.chip[a] || 0));
-            const items = [{ id: "All", label: "All" },
+            const MAX_QUEUE_CHIPS = 10;   // including "All"
+            let items = [{ id: "All", label: "All" },
             ...pinned.map(t => ({ id: t, label: t, pin: true })),
-            ...rest.map(t => ({ id: t, label: t }))];
+            ...rest.map(t => ({ id: t, label: t }))].slice(0, MAX_QUEUE_CHIPS);
+            // the genre the queue is currently built from never disappears
+            if (queueScope !== "All" && !queueScope.startsWith("@") && !items.some(i => i.id === queueScope)) {
+                items[items.length - 1] = { id: queueScope, label: queueScope };
+            }
             const key = items.map(i => i.id).join("|") + "#" + queueScope;
             if (key === qChipsKey) return;
             qChipsKey = key;
@@ -4449,9 +4459,11 @@
                 if (justSwiped) return;   // a swipe is not a click
                 el = mini;
             }
+            // header: clicking its empty area, the logo or the name bounces the whole header
+            // (its own buttons, the search box and the chips keep their own bounce)
+            if (e.target.closest(".topbar") && !e.target.closest("button, input, .shist")) el = topbar;
             if (!el || el.disabled) return;
-            const cls = brandPart ? "bounce" : (el.offsetWidth > 220 ? "bounce-soft" : "bounce");   // big cards bounce less
-            el.classList.remove("bounce", "bounce-soft");
+            const cls = (brandPart && el !== topbar) ? "bounce" : (el.offsetWidth > 220 ? "bounce-soft" : "bounce"); el.classList.remove("bounce", "bounce-soft");
             void el.offsetWidth;
             el.classList.add(cls);
             const done = ev => {
@@ -4606,6 +4618,8 @@
             searchInput.value = "";   // an earlier search must not hide the songs of the genre you picked
             hideSearchHist();
             filterSongs();
+            const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+            scrollTo({ top: 0, behavior: calm ? "auto" : "smooth" });
         });
 
         const clearSearch = () => { searchInput.value = ""; filterSongs(); searchInput.focus(); renderSearchHist(); };
@@ -4619,8 +4633,10 @@
         /* ===== Top bar behaviour ===== */
         // The spacer always matches the full-size bar, so collapsing it never moves the cards
         function measureSpacer() {
-            if (!topbar.classList.contains("compact")) spacer.style.height = topbar.offsetHeight + "px";
+            if (!topbar.classList.contains("compact"))
+                spacer.style.height = (topbar.offsetHeight + (parseFloat(getComputedStyle(topbar).top) || 0) + 6) + "px";
         }
+
         new ResizeObserver(measureSpacer).observe(topbar);
 
         let lastW = innerWidth;
@@ -4665,9 +4681,9 @@
             el.style.setProperty("--my", (e.clientY - r.top) + "px");
         }, { passive: true });
 
-        // Logo and heading go back to the home view: search cleared, category "All", scrolled to the top
-        document.getElementById("brandLink").addEventListener("click", e => {
-            e.preventDefault();
+        // Logo, heading and the empty area of the header go back to the home view:
+        // search cleared, category "All", scrolled to the top
+        function goHome() {
             showView("home");
             searchInput.value = "";
             searchInput.blur();
@@ -4678,6 +4694,15 @@
             topbar.classList.remove("compact");
             const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
             scrollTo({ top: 0, behavior: calm ? "auto" : "smooth" });
+        }
+        document.getElementById("brandLink").addEventListener("click", e => {
+            e.preventDefault();
+            goHome();
+        });
+        topbar.addEventListener("click", e => {
+            // buttons, the search box, the recent-searches list, the chips and the brand link keep their own actions
+            if (e.target.closest("button, input, a, .shist")) return;
+            goHome();
         });
 
         /* ===== Long names: names that do not fit loop right to left, pausing at the start ===== */

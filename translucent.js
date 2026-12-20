@@ -44,7 +44,6 @@ Shapes, radii and the dynamic colours from the song stay exactly as they are. */
         background: color-mix(in srgb, var(--m-container-high) var(--t-surface), transparent);
         -webkit-backdrop-filter: blur(var(--t-blur)) saturate(var(--t-sat));
         backdrop-filter: blur(var(--t-blur)) saturate(var(--t-sat));
-        border-bottom: 1px solid color-mix(in srgb, var(--m-on-surface) 14%, transparent);
     }
 
     .nav-toggle, .account-toggle, .search-toggle {
@@ -66,9 +65,9 @@ Shapes, radii and the dynamic colours from the song stay exactly as they are. */
 
     /* ---------- chips (header + queue) ---------- */
     .chip, .q-chip {
-        background: color-mix(in srgb, var(--m-container-highest) var(--t-chip), transparent);
-        border: 1px solid color-mix(in srgb, var(--m-on-surface) 10%, transparent);
-    }
+    background: color-mix(in srgb, #000 13%, color-mix(in srgb, var(--m-container-highest) var(--t-chip), transparent));
+    border: 1px solid color-mix(in srgb, var(--m-on-surface) 10%, transparent);
+}
     .chip:hover, .q-chip:hover {
         background: color-mix(in srgb, var(--m-on-surface) 14%, color-mix(in srgb, var(--m-container-highest) var(--t-chip), transparent));
     }
@@ -93,9 +92,6 @@ Shapes, radii and the dynamic colours from the song stay exactly as they are. */
     .landing-actions .pill:not(.primary) {
         background: color-mix(in srgb, var(--m-secondary-container) var(--t-chip), transparent);
         border: 1px solid color-mix(in srgb, var(--m-on-surface) 12%, transparent);
-    }
-    .mini-shuffle[aria-pressed="true"], .mini-repeat[data-mode="all"], .mini-repeat[data-mode="one"] {
-        background: color-mix(in srgb, var(--m-secondary-container) 75%, transparent);
     }
 
     /* music cards: colours untouched, only a little extra legibility */
@@ -136,19 +132,8 @@ Shapes, radii and the dynamic colours from the song stay exactly as they are. */
         transition: border-radius .3s cubic-bezier(.2, 0, 0, 1), background .25s ease, color .25s ease;
     }
 
-    /* ---------- shapes: the M3 values, pinned ---------- */
-    .card { border-radius: 32px; }
-    .art { border-radius: 24px; }
-    .tag { border-radius: 10px; }
-    .art-badge, .art-menu { border-radius: 14px; }
-    .card.playing .art-badge, .art-menu:hover { border-radius: 50%; }
-    .chip, .q-chip { border-radius: 12px; }
-    .chip.active, .q-chip.active { border-radius: 20px; }
-    .mini, .queue, .modal-card { border-radius: 32px; }
-    .landing-card { border-radius: 44px; }
-    .pill, .q-text { border-radius: 999px; }
-    .search input { border-radius: 999px; }
-    @media (hover: none) { .art-menu:hover { border-radius: 14px; } }
+/* selected chips are a softer pill than the full-round M3 default */
+.chip.active, .q-chip.active { border-radius: 20px; }
 
     /* ---------- accessibility and old browsers: fall back to solid ---------- */
     @media (prefers-reduced-transparency: reduce) {
@@ -157,23 +142,7 @@ Shapes, radii and the dynamic colours from the song stay exactly as they are. */
     @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
         :root { --t-surface: 94%; --t-panel-lo: 92%; --t-chip: 88%; --t-chip-hi: 96%; }
     }
-
-        /* mobile: tighter mini player controls so the title gets more room */
-    @media (max-width: 520px) {
-    /* phones: corner buttons match the smaller top-row buttons */
-    .mini-seek .mini-shuffle, .mini-seek .mini-repeat { width: 28px; height: 28px; }
-        .mini { column-gap: 6px; padding-left: 12px; padding-right: 10px; }
-        .mini-controls { gap: 0; }
-        .mini-controls button { width: 28px !important; height: 28px !important; }
-        .mini-controls .mini-play { width: 34px !important; height: 34px !important; margin: 0 1px; }
-        .mini-controls button svg { width: 16px; height: 16px; }
-    }
-
-        /* genre chips: a little darker so they stand out from the panels behind them */
-    .chip, .q-chip {
-        background: color-mix(in srgb, #000 13%, color-mix(in srgb, var(--m-container-highest) var(--t-chip), transparent));
-    }
-        
+ 
         /* shuffle and repeat in the corners of the seek row: same look as the other mini player buttons */
     .mini-seek { gap: 6px; }
     .mini-seek .mini-shuffle, .mini-seek .mini-repeat {
@@ -211,7 +180,39 @@ Shapes, radii and the dynamic colours from the song stay exactly as they are. */
     }
     .vol-pop.open {
         transform: translate(-50%, 0) scale(1);
-    }`;
+    }
+
+        /* ---------- floating header (same glass as the mini player) ---------- */
+.topbar {
+    top: calc(4px + env(safe-area-inset-top));
+    left: 0; right: 0;
+    margin: 0 auto;
+    width: min(1640px, calc(100% - 8px));
+    padding: 10px 14px 10px 18px;
+    border: 1px solid color-mix(in srgb, var(--m-on-surface) 14%, transparent);
+    border-radius: 32px;
+    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--m-on-surface) 10%, transparent), 0 10px 30px rgba(0, 0, 0, .32);
+    transition: box-shadow .3s ease;
+}
+.topbar.compact { padding-top: 8px; padding-bottom: 8px; }
+
+/* header icon buttons: same look as the mini player buttons */
+.topbar .nav-toggle, .topbar .account-toggle, .topbar .search-toggle {
+    width: 40px; height: 40px;
+    background: transparent;
+    border: 0;
+    border-radius: 50%;
+    color: var(--m-on-surface);
+}
+.topbar .nav-toggle:hover, .topbar .account-toggle:hover, .topbar .search-toggle:hover {
+    background: color-mix(in srgb, var(--m-on-surface) 12%, transparent);
+    border-radius: 50%;
+}
+.topbar .account-toggle.signed-in,
+.topbar .account-toggle.signed-in:hover { background: var(--m-primary); color: var(--m-on-primary); }
+
+@media (max-width: 740px) {
+.topbar { width: calc(100% - 8px); padding: 10px 12px 10px 14px; border-radius: 28px; }}`;
 
     var style = document.createElement("style");
     style.id = "translucent-theme";

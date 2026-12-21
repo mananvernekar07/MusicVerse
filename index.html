@@ -2344,6 +2344,17 @@
                 height: 10px;
             }
         }
+
+        /* dialogs still scroll, but without the visible scrollbar */
+        .modal-card,
+        .modal-card * {
+            scrollbar-width: none !important;
+        }
+
+        .modal-card::-webkit-scrollbar,
+        .modal-card *::-webkit-scrollbar {
+            display: none !important;
+        }
     </style>
 </head>
 
@@ -2559,27 +2570,27 @@
 
     <script>
         /* ===== ADD YOUR MUSIC HERE =====
-           Copy a song block, paste it at the top of the list (see NEWEST_AT_TOP below) and change the values.
+        Copy a song block, paste it at the top of the list (see NEWEST_AT_TOP below) and change the values.
 
-           CATEGORIES: every name in `tags` becomes a category chip at the top automatically.
-           A song can have as many tags as you like; on the card they stay on one row
-           that you can swipe (or drag with the mouse) sideways.
-           To create a new category, just use a new tag name. For example a song with
-           tags: ["Hip-Hop", "Trap"] adds the chips "Hip-Hop" and "Trap".
-           Songs that spell a tag the same way share that category, and "All" is always first.
-           After "All" come the pinned genres (16D and 8D, see PINNED_TAGS below). Then come the genres with the
-           most songs (up to MAX_CATEGORIES chips in total), shown with the genre of the newest song first:
-           add a song with an existing genre and that genre jumps forward.
+        CATEGORIES: every name in `tags` becomes a category chip at the top automatically.
+        A song can have as many tags as you like; on the card they stay on one row
+        that you can swipe (or drag with the mouse) sideways.
+        To create a new category, just use a new tag name. For example a song with
+        tags: ["Hip-Hop", "Trap"] adds the chips "Hip-Hop" and "Trap".
+        Songs that spell a tag the same way share that category, and "All" is always first.
+        After "All" come the pinned genres (16D and 8D, see PINNED_TAGS below). Then come the genres with the
+        most songs (up to MAX_CATEGORIES chips in total), shown with the genre of the newest song first:
+        add a song with an existing genre and that genre jumps forward.
 
-           Other fields:
-           image / audio - album art and mp3 file paths
-           colors        - [start, end] for the tags and player bar. It is also the background
-                           fallback; normally the page background is taken from the album art.
-           cardColors    - [start, end] for the card itself (optional)
+        Other fields:
+        image / audio - album art and mp3 file paths
+        colors        - [start, end] for the tags and player bar. It is also the background
+                        fallback; normally the page background is taken from the album art.
+        cardColors    - [start, end] for the card itself (optional)
 
-           Example:
-           { title: "New Song", artist: "Artist", image: "image4.jpg", audio: "audio4.mp3",
-             tags: ["Hip-Hop", "Trap"], colors: ["#5b4a1e", "#3d3114"] }, */
+        Example:
+        { title: "New Song", artist: "Artist", image: "image4.jpg", audio: "audio4.mp3",
+            tags: ["Hip-Hop", "Trap"], colors: ["#5b4a1e", "#3d3114"] }, */
         const SONGS = [
             {
                 title: "IDGAF 8D🎧 (vr.MusicVerse)",
@@ -2665,7 +2676,7 @@
         ];
 
         /* Where you add new songs: true = at the top of the list, false = at the end.
-           The genre chips use this to know which songs are the newest. */
+        The genre chips use this to know which songs are the newest. */
         const NEWEST_AT_TOP = true;
 
         /* Genres that always come first (right after "All"), in this order */
@@ -2679,10 +2690,10 @@
         /* A little head start for playlists, so they show up even before there is any listening activity */
         const PLAYLIST_BONUS = 0.1;
         /* Genre chips and music cards are ranked by listening activity. After this many seconds of your own listening the
-           ranking is fully yours; before that it leans on the server's popularity (new accounts, and when nobody is signed in). */
+        ranking is fully yours; before that it leans on the server's popularity (new accounts, and when nobody is signed in). */
         const PERSONAL_WEIGHT = 0.5;   // 0.5 = your own listening and everyone's listening count equally; raise it to favour your own
         /* The newest songs (the first ones in SONGS when NEWEST_AT_TOP is true) get a head start in the ranking.
-   The newest gets the full bonus, the next one less, and so on. Listening can overtake the head start. */
+The newest gets the full bonus, the next one less, and so on. Listening can overtake the head start. */
         const NEW_SONGS_BOOSTED = 3;          // how many of the newest songs get a head start
         const NEW_SONG_BONUS = 2;             // bigger than any listening score (0 to 1), so the newest song starts at the top
         const NEW_SONG_FADE_SECONDS = 90;     // after this much listening by the person (or their account), the head start is gone
@@ -2697,7 +2708,7 @@
         const DEFAULT_COLORS = ["#3a3a3a", "#262626"];
 
         /* Page background when no song is active, built from the colours of logo.png.
-           Change these if you change the logo. */
+        Change these if you change the logo. */
         const LOGO_BG = "linear-gradient(160deg, #305671 0%, #2e3e48 40%, #1d1f21 75%, #000 100%)";
         const LOGO_TINT = "linear-gradient(135deg, rgba(48, 86, 113, .45), rgba(29, 31, 33, .45))";   // glass tint when no song is active
         const tintFor = p => `linear-gradient(135deg, color-mix(in srgb, ${p.grad[0]} 60%, transparent), color-mix(in srgb, ${p.grad[1]} 60%, transparent))`;
@@ -2796,27 +2807,27 @@
                 .map((part, i) => i % 2 ? esc(part) : (part.trim() ? `<span class="artist-name">${esc(part.trim())}</span>` : ""))
                 .join("");
             return `
-                <div class="art-wrap">
-                <div class="art" role="button" tabindex="0" aria-label="Play or pause ${esc(song.title)}">
-                    <img src="${esc(song.image)}" alt="${esc(song.title)} album art" loading="lazy">
-                    <span class="art-badge" style="background:${gradient(c)}" aria-hidden="true">
-                        <i class="eq"><b></b><b></b><b></b></i>
-                        <svg class="i-play" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
-                        <svg class="i-pause" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>
-                    </span>
-                </div>
-                <button class="art-menu" style="background:${gradient(c)}" aria-label="Options for ${esc(song.title)}" aria-haspopup="menu">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg>
-                </button>
-                </div>
-                <div class="tags">${tags}</div>
-                <div class="content">
-                    <h2 class="song-title glow-text"><span class="marquee"><span class="marquee-track"><span class="mq">${esc(song.title)}</span></span></span></h2>
-                    <p class="artist"><span class="marquee"><span class="marquee-track"><span class="mq">${artists}</span></span></span></p>                </div>`;
+                    <div class="art-wrap">
+                    <div class="art" role="button" tabindex="0" aria-label="Play or pause ${esc(song.title)}">
+                        <img src="${esc(song.image)}" alt="${esc(song.title)} album art" loading="lazy">
+                        <span class="art-badge" style="background:${gradient(c)}" aria-hidden="true">
+                            <i class="eq"><b></b><b></b><b></b></i>
+                            <svg class="i-play" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                            <svg class="i-pause" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>
+                        </span>
+                    </div>
+                    <button class="art-menu" style="background:${gradient(c)}" aria-label="Options for ${esc(song.title)}" aria-haspopup="menu">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg>
+                    </button>
+                    </div>
+                    <div class="tags">${tags}</div>
+                    <div class="content">
+                        <h2 class="song-title glow-text"><span class="marquee"><span class="marquee-track"><span class="mq">${esc(song.title)}</span></span></span></h2>
+                        <p class="artist"><span class="marquee"><span class="marquee-track"><span class="mq">${artists}</span></span></span></p>                </div>`;
         }
         /* Two <audio> elements take turns. The next song starts on the other element just before the current one ends,
-   so the audio never goes silent between songs (Android drops background playback when it does).
-   Each song gets a "voice" that acts like its own audio element. */
+so the audio never goes silent between songs (Android drops background playback when it does).
+Each song gets a "voice" that acts like its own audio element. */
         const elA = new Audio(), elB = new Audio();
         elA.preload = elB.preload = "auto";
         let liveEl = elA;         // the element that plays the current song
@@ -3154,12 +3165,12 @@
 
         function qRow(p, inQueue) {
             return `<li class="q-item${inQueue ? "" : " out"}" data-id="${p.id}">
-                ${inQueue ? `<button class="q-handle" aria-label="Move ${esc(p.title)}: drag, or press the up and down arrow keys">${GRIP}</button>` : ""}
-                <img class="q-art" src="${esc(p.image)}" alt="" loading="lazy">
-                <div class="q-info"><div class="q-title">${esc(p.title)}</div><div class="q-artist">${esc(p.artist)}</div></div>
-                <i class="eq q-eq"><b></b><b></b><b></b></i>
-                <button class="q-act" data-act="${inQueue ? "remove" : "add"}" aria-label="${inQueue ? "Remove from queue" : "Add to queue"}">${inQueue ? "&times;" : "+"}</button>
-            </li>`;
+                    ${inQueue ? `<button class="q-handle" aria-label="Move ${esc(p.title)}: drag, or press the up and down arrow keys">${GRIP}</button>` : ""}
+                    <img class="q-art" src="${esc(p.image)}" alt="" loading="lazy">
+                    <div class="q-info"><div class="q-title">${esc(p.title)}</div><div class="q-artist">${esc(p.artist)}</div></div>
+                    <i class="eq q-eq"><b></b><b></b><b></b></i>
+                    <button class="q-act" data-act="${inQueue ? "remove" : "add"}" aria-label="${inQueue ? "Remove from queue" : "Add to queue"}">${inQueue ? "&times;" : "+"}</button>
+                </li>`;
         }
 
         // Rebuilds both lists: the queue, and the songs that are not in it
@@ -3642,11 +3653,11 @@
         };
 
         /* ===== Listening activity: it decides the order of the genre chips and of the music cards =====
-           Listening time per song is counted while a song plays (kept in this browser, and in your account when signed in).
-           Server popularity = the total listening time of everyone who is signed in (Firestore document popularity/songs).
-           The ranking uses your own activity once you have listened for a while (BLEND_FULL_SECONDS) and the server's
-           popularity before that: for a brand new account, and when nobody is signed in. It is recalculated when the page
-           opens, when you sign in or out, and when you come back to the home page, so cards never jump while you tap them. */
+        Listening time per song is counted while a song plays (kept in this browser, and in your account when signed in).
+        Server popularity = the total listening time of everyone who is signed in (Firestore document popularity/songs).
+        The ranking uses your own activity once you have listened for a while (BLEND_FULL_SECONDS) and the server's
+        popularity before that: for a brand new account, and when nobody is signed in. It is recalculated when the page
+        opens, when you sign in or out, and when you come back to the home page, so cards never jump while you tap them. */
         let listen = store.get("mv.listen", {});   // { songKey: { s: seconds listened, t: last time } }
         let popularity = {};                       // { safeSongKey: seconds, all listeners }
         try { popularity = JSON.parse(localStorage.getItem("mv.pop")) || {}; } catch (e) { popularity = {}; }
@@ -4187,8 +4198,8 @@
         });
 
         /* ===== Accounts: Google / email sign-in, and saving playlists, history and searches to the account =====
-           The Firebase part lives in the <script type="module"> at the bottom of this file (window.mvCloud).
-           While signed in, this browser's saved data is a copy of the account's data; signing out clears it. */
+        The Firebase part lives in the <script type="module"> at the bottom of this file (window.mvCloud).
+        While signed in, this browser's saved data is a copy of the account's data; signing out clears it. */
         let cloud = null, cloudUser = null, cloudTimer = 0, applyingCloud = false;
         const rawSave = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } };
 
@@ -4327,27 +4338,21 @@
         if (window.mvCloud) initCloud(window.mvCloud);
         else addEventListener("mv-cloud", () => initCloud(window.mvCloud));
 
-        function initCloud(c) {
-            if (!c || !c.configured) return;
-            cloud = c;
-            loadPopularity();
-            let firstCheck = true;
-            c.onUser(user => {
-                // visitors already signed in before this update: their saved data is the account's
-                if (firstCheck && legacyData) setOwner(user ? user.uid : "");
-                firstCheck = false;
-                cloudUser = user;
-                updateAccountButton();
-                if (user) syncDown(user);
-                else if (getOwner()) leaveAccount();   // session ended, or signed out in another tab
-            });
+        async function signOutNow() {
+            try { if (cloudTimer) { clearTimeout(cloudTimer); await pushCloud(); } await cloud.out(); } catch (e) { }
+            cloudUser = null;
+            updateAccountButton();
+            popPending = {}; popPendingTotal = 0;
+            if (view !== "home") showView("home");
+            leaveAccount();
+            toast("Signed out");
         }
 
         function openAccount() {
             openModal({
                 title: "Account",
                 html: `<p class="modal-sub" style="white-space:normal">Signed in as <b>${esc(cloudUser.email || cloudUser.displayName || "your account")}</b>.</p>
-                       <p class="modal-sub" style="white-space:normal">Your playlists, history and recent searches are saved to this account.</p>`,
+                        <p class="modal-sub" style="white-space:normal">Your playlists, history and recent searches are saved to this account.</p>`,
                 actions: [
                     { label: "Close" },
                     { label: "Sign out", danger: true, onClick: signOutNow }
@@ -4381,17 +4386,17 @@
             openModal({
                 title: "About",
                 html: `<p class="about-title">${esc(ABOUT.title)}</p>
-               <p class="modal-sub" style="white-space:normal">${esc(ABOUT.text)}</p>
-               <ul class="about-feats">${ABOUT.features.map(f => `<li>${esc(f)}</li>`).join("")}</ul>
-               <div class="about-links">${ABOUT.links.map(l =>
+                <p class="modal-sub" style="white-space:normal">${esc(ABOUT.text)}</p>
+                <ul class="about-feats">${ABOUT.features.map(f => `<li>${esc(f)}</li>`).join("")}</ul>
+                <div class="about-links">${ABOUT.links.map(l =>
                     `<a class="about-link" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer"><span>${esc(l.label)}</span>${ICONS.external}</a>`).join("")}</div>`,
                 actions: [{ label: "Close", primary: true }]
             });
         }
 
         /* ===== Mini pop-ups (small cards in the bottom-left corner) =====
-           Both close by themselves after a few seconds (they pause while the mouse is over them) and have a close button.
-           Set enabled to false to turn one off. "repeatHours" = how long before the same pop-up may appear again in this browser. */
+        Both close by themselves after a few seconds (they pause while the mouse is over them) and have a close button.
+        Set enabled to false to turn one off. "repeatHours" = how long before the same pop-up may appear again in this browser. */
         const NUDGES = {
             subscribe: {
                 enabled: true,
@@ -4436,12 +4441,12 @@
             el.setAttribute("role", "status");
             if (current) el.style.backgroundImage = tintFor(current);
             el.innerHTML = `<button class="nudge-x" type="button" aria-label="Close">&times;</button>
-        <div class="nudge-title">${esc(cfg.title)}</div>
-        <div class="nudge-text">${esc(cfg.text)}</div>
-        <div class="nudge-row">
-            <button class="pill primary nudge-go" type="button">${esc(cfg.button)}</button>
-            ${cfg.secondary ? `<button class="link-btn nudge-sec" type="button">${esc(cfg.secondary)}</button>` : ""}
-        </div>`;
+            <div class="nudge-title">${esc(cfg.title)}</div>
+            <div class="nudge-text">${esc(cfg.text)}</div>
+            <div class="nudge-row">
+                <button class="pill primary nudge-go" type="button">${esc(cfg.button)}</button>
+                ${cfg.secondary ? `<button class="link-btn nudge-sec" type="button">${esc(cfg.secondary)}</button>` : ""}
+            </div>`;
             nudgeBox.appendChild(el);
             requestAnimationFrame(() => el.classList.add("show"));
             let timer = 0;
@@ -4510,21 +4515,21 @@
             openModal({
                 title: up ? "Create account" : "Sign in",
                 html: `<p class="modal-sub" style="white-space:normal">Save your playlists, history and searches, and use them on any device.</p>
-                    <button class="pill google-btn" id="authGoogle" type="button">
-                        <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
-                        <span>Continue with Google</span>
-                    </button>
-                    <div class="auth-or">or</div>
-                    <form id="authForm" novalidate>
-                        <input class="field" id="authEmail" name="email" type="email" placeholder="Email" autocomplete="username" style="margin-bottom:8px">
-                        <input class="field" id="authPass" name="password" type="password" placeholder="Password" autocomplete="${up ? "new-password" : "current-password"}">
-                        <p class="auth-msg" id="authMsg" role="alert"></p>
-                        <button class="pill primary" id="authGo" type="submit" style="width:100%;margin-top:10px">${up ? "Create account" : "Sign in"}</button>
-                    </form>
-                    <div class="auth-links">
-                        <button class="link-btn" id="authSwap" type="button">${up ? "I already have an account" : "Create an account"}</button>
-                        ${up ? "" : `<button class="link-btn" id="authForgot" type="button">Forgot password?</button>`}
-                    </div>`,
+                        <button class="pill google-btn" id="authGoogle" type="button">
+                            <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+                            <span>Continue with Google</span>
+                        </button>
+                        <div class="auth-or">or</div>
+                        <form id="authForm" novalidate>
+                            <input class="field" id="authEmail" name="email" type="email" placeholder="Email" autocomplete="username" style="margin-bottom:8px">
+                            <input class="field" id="authPass" name="password" type="password" placeholder="Password" autocomplete="${up ? "new-password" : "current-password"}">
+                            <p class="auth-msg" id="authMsg" role="alert"></p>
+                            <button class="pill primary" id="authGo" type="submit" style="width:100%;margin-top:10px">${up ? "Create account" : "Sign in"}</button>
+                        </form>
+                        <div class="auth-links">
+                            <button class="link-btn" id="authSwap" type="button">${up ? "I already have an account" : "Create an account"}</button>
+                            ${up ? "" : `<button class="link-btn" id="authForgot" type="button">Forgot password?</button>`}
+                        </div>`,
                 actions: [{ label: "Cancel" }],
                 onOpen: body => {
                     const $ = s => body.querySelector(s);
@@ -4926,11 +4931,11 @@
 
     <script type="module">
         /* ===== Cloud accounts (Firebase Authentication + Firestore) =====
-           1. Create a free project at https://console.firebase.google.com
-           2. Add a Web app (</>) and paste its config values below.
-           3. Authentication > Sign-in method: turn on Google and Email/Password.
-           4. Firestore Database: create it, then use the rules from the setup steps (each user can only read their own data).
-           Until the config below is filled in, the site works as before and the sign-in button says it isn't set up. */
+        1. Create a free project at https://console.firebase.google.com
+        2. Add a Web app (</>) and paste its config values below.
+        3. Authentication > Sign-in method: turn on Google and Email/Password.
+        4. Firestore Database: create it, then use the rules from the setup steps (each user can only read their own data).
+        Until the config below is filled in, the site works as before and the sign-in button says it isn't set up. */
         const FIREBASE_CONFIG = {
             apiKey: "AIzaSyCKh9kuZWtIrm1dEcaB8OSNcBKhkqa1TLI",
             authDomain: "musicverse0007.firebaseapp.com",
@@ -4983,9 +4988,9 @@
             }
         }
         /* Keyboard shortcuts, like YouTube
-   Space / K  play or pause        J / L  back / forward 10 s      ← / →  back / forward 5 s
-   ↑ / ↓      volume +/- 5%        M      mute                     0-9    jump to 0%-90%
-   Home / End start / end          Shift+N / Shift+P  next / previous song */
+Space / K  play or pause        J / L  back / forward 10 s      ← / →  back / forward 5 s
+↑ / ↓      volume +/- 5%        M      mute                     0-9    jump to 0%-90%
+Home / End start / end          Shift+N / Shift+P  next / previous song */
         let preMuteVol = 1;
         function saveVol() { try { localStorage.setItem("mv.vol", String(volume)); } catch (e) { } }
         function seekBy(sec) {

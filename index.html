@@ -3384,7 +3384,9 @@
             autoBtn.setAttribute("aria-label", on ? "Autoplay on: the next song starts when a song ends" : "Autoplay off: playback stops when a song ends");
             autoBtn.dataset.tip = on ? "Autoplay on" : "Autoplay off";
         }
-        setAutoplay(true);   // always starts on; the switch still works during the visit        /* ===== Mini player shuffle: mixes the queue, turning it off restores the original order ===== */
+        setAutoplay(true);   // always starts on; the switch still works during the visit        // 
+        
+        /* ===== Mini player shuffle: mixes the queue, turning it off restores the original order ===== */
         const shuffleBtn = document.getElementById("miniShuffle");
         function setShuffle(on) {
             if (on === shuffle) return;
@@ -3655,7 +3657,8 @@
         function computeRanking() {
             const mine = {}, pop = {};
             players.forEach(p => { mine[p.key] = secsOf(p.key); pop[p.key] = popularity[safeKey(p.key)] || 0; });
-            const w = PERSONAL_WEIGHT;   // fixed blend: personal listening and global listening always count together            const maxMine = Math.max(1, ...Object.values(mine)), maxPop = Math.max(1, ...Object.values(pop));
+            const w = PERSONAL_WEIGHT;   // fixed blend: personal listening and global listening always count together
+            const maxMine = Math.max(1, ...Object.values(mine)), maxPop = Math.max(1, ...Object.values(pop));
             rank = { song: {}, chip: {} };
             players.forEach(p => { rank.song[p.key] = w * mine[p.key] / maxMine + (1 - w) * pop[p.key] / maxPop; });
 
@@ -3716,7 +3719,7 @@
             store.set("mv.listen", listen);   // also saved to the account when signed in
         }
         function flushPopularity() {          // adds this device's new listening time to the server's popularity (signed-in only)
-            if (!cloud || !cloudUser || !cloud.addPopularity || !popPendingTotal) return;
+            if (!cloud || !cloud.addPopularity || !popPendingTotal) return;
             const delta = popPending;
             popPending = {}; popPendingTotal = 0;
             cloud.addPopularity(delta).catch(() => { });   // if it fails the time is simply not added
@@ -3728,7 +3731,7 @@
             e.s += 1;
             e.t = Date.now();
             listenDirty = true;
-            if (cloudUser) { const k = safeKey(p.key); popPending[k] = (popPending[k] || 0) + 1; popPendingTotal++; }
+            if (cloud) { const k = safeKey(p.key); popPending[k] = (popPending[k] || 0) + 1; popPendingTotal++; }   // guests count too
             if (++listenTicks >= 15) { listenTicks = 0; flushListening(); }
             if (popPendingTotal >= 60) flushPopularity();
         }, 1000);
@@ -4886,6 +4889,11 @@
                 const app = appMod.initializeApp(FIREBASE_CONFIG);
                 const auth = A.getAuth(app), db = F.getFirestore(app);
                 await A.setPersistence(auth, A.browserLocalPersistence).catch(() => { });   // stay signed in until you sign out
+                // a second, separate app holds a silent anonymous login for guests, so their listening can count too
+                const gApp = appMod.initializeApp(FIREBASE_CONFIG, "guest");
+                const gAuth = A.getAuth(gApp), gDb = F.getFirestore(gApp);
+                let guestReady = null;
+                const ensureGuest = () => guestReady || (guestReady = A.signInAnonymously(gAuth).catch(e => { guestReady = null; throw e; }));
                 ready({
                     configured: true,
                     onUser: cb => A.onAuthStateChanged(auth, cb),
@@ -4898,10 +4906,12 @@
                     save: (uid, data) => F.setDoc(F.doc(db, "users", uid), { ...data, updated: Date.now() }),
                     // total listening time of all signed-in listeners, per song (public to read, signed-in users add to it)
                     loadPopularity: async () => { const s = await F.getDoc(F.doc(db, "popularity", "songs")); return s.exists() ? s.data() : null; },
-                    addPopularity: delta => {
+                    addPopularity: async delta => {
                         const o = {};
                         for (const k in delta) o[k] = F.increment(delta[k]);
-                        return F.setDoc(F.doc(db, "popularity", "songs"), o, { merge: true });
+                        if (auth.currentUser) return F.setDoc(F.doc(db, "popularity", "songs"), o, { merge: true });
+                        await ensureGuest();   // guest: use the silent anonymous login
+                        return F.setDoc(F.doc(gDb, "popularity", "songs"), o, { merge: true });
                     }
                 });
             } catch (e) {

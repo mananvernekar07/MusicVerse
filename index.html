@@ -3385,7 +3385,7 @@
             autoBtn.dataset.tip = on ? "Autoplay on" : "Autoplay off";
         }
         setAutoplay(true);   // always starts on; the switch still works during the visit        // 
-        
+
         /* ===== Mini player shuffle: mixes the queue, turning it off restores the original order ===== */
         const shuffleBtn = document.getElementById("miniShuffle");
         function setShuffle(on) {
@@ -4217,10 +4217,62 @@
             cloudTimer = setTimeout(pushCloud, 800);
         }
 
+        // Who the saved data in this browser belongs to: "" = guest, otherwise the account's uid
+        const DATA_KEYS = ["mv.playlists", "mv.history", "mv.searches", "mv.listen"];
+        let ownerMem = "", legacyData = false;
+        try { legacyData = localStorage.getItem("mv.owner") === null; } catch (e) { }
+        function getOwner() { try { return localStorage.getItem("mv.owner") || ""; } catch (e) { return ownerMem; } }
+        function setOwner(uid) { ownerMem = uid; try { localStorage.setItem("mv.owner", uid); } catch (e) { } }
+
+        function loadData() {
+            playlists = store.get("mv.playlists", []);
+            playLog = store.get("mv.history", []);
+            searches = store.get("mv.searches", []);
+            listen = store.get("mv.listen", {});
+            listenDirty = false;
+            openPl = null;
+        }
+
+        // Sets the guest data aside before an account's data is loaded
+        function useAccountData(uid) {
+            const owner = getOwner();
+            if (owner !== uid) {
+                DATA_KEYS.forEach(k => {
+                    try {
+                        const v = localStorage.getItem(k);
+                        if (!owner && v !== null) localStorage.setItem(k + ".guest", v);
+                        localStorage.removeItem(k);
+                    } catch (e) { }
+                });
+                setOwner(uid);
+            }
+            loadData();
+        }
+
+        // Removes the account's data from this browser and brings the guest data back
+        function leaveAccount() {
+            clearTimeout(cloudTimer);
+            cloudTimer = 0;
+            if (getOwner()) {
+                DATA_KEYS.forEach(k => {
+                    try {
+                        const v = localStorage.getItem(k + ".guest");
+                        if (v === null) localStorage.removeItem(k);
+                        else localStorage.setItem(k, v);
+                        localStorage.removeItem(k + ".guest");
+                    } catch (e) { }
+                });
+                setOwner("");
+            }
+            loadData();
+            refreshRanking();
+            if (view === "playlists") renderPlaylists();
+            if (view === "history") renderHistory();
+        }
+
         async function pushCloud() {
             cloudTimer = 0;
-            if (!cloud || !cloudUser) return;
-            try { await cloud.save(cloudUser.uid, { playlists, history: playLog, searches, listen, subscribed }); }
+            if (!cloud || !cloudUser || getOwner() !== cloudUser.uid) return; try { await cloud.save(cloudUser.uid, { playlists, history: playLog, searches, listen, subscribed }); }
             catch (e) { toast("Couldn't save to your account. Check your connection."); }
         }
 
@@ -4231,6 +4283,8 @@
             catch (e) { toast("Couldn't load your account data."); return; }
             if (!cloudUser || cloudUser.uid !== user.uid) return;   // signed out meanwhile
             remote = remote || {};
+            flushListening();          // save the last guest seconds first
+            useAccountData(user.uid);  // from here on, only this account's data
             applyingCloud = true;
             const rp = remote.playlists || [], ids = new Set(rp.map(p => p.id));
             playlists = [...rp, ...playlists.filter(p => !ids.has(p.id))];
@@ -4257,27 +4311,36 @@
         function initCloud(c) {
             if (!c || !c.configured) return;
             cloud = c;
-            loadPopularity();   // the server's popularity is public: guests get it too
+            loadPopularity();
+            let firstCheck = true;
             c.onUser(user => {
+                // visitors already signed in before this update: their saved data is the account's
+                if (firstCheck && legacyData) setOwner(user ? user.uid : "");
+                firstCheck = false;
                 cloudUser = user;
                 updateAccountButton();
                 if (user) syncDown(user);
+                else if (getOwner()) leaveAccount();   // session ended, or signed out in another tab
             });
         }
+
         if (window.mvCloud) initCloud(window.mvCloud);
         else addEventListener("mv-cloud", () => initCloud(window.mvCloud));
 
-        async function signOutNow() {
-            try { if (cloudTimer) { clearTimeout(cloudTimer); await pushCloud(); } await cloud.out(); } catch (e) { }
-            cloudUser = null;
-            updateAccountButton();
-            playlists = []; playLog = []; searches = []; listen = {};   // this browser no longer keeps the account's data
-            popPending = {}; popPendingTotal = 0; listenDirty = false;
-            ["mv.playlists", "mv.history", "mv.searches", "mv.listen"].forEach(k => { try { localStorage.removeItem(k); } catch (e) { } });
-            openPl = null;
-            if (view !== "home") showView("home");
-            refreshRanking();   // nobody signed in: back to the server's popularity
-            toast("Signed out");
+        function initCloud(c) {
+            if (!c || !c.configured) return;
+            cloud = c;
+            loadPopularity();
+            let firstCheck = true;
+            c.onUser(user => {
+                // visitors already signed in before this update: their saved data is the account's
+                if (firstCheck && legacyData) setOwner(user ? user.uid : "");
+                firstCheck = false;
+                cloudUser = user;
+                updateAccountButton();
+                if (user) syncDown(user);
+                else if (getOwner()) leaveAccount();   // session ended, or signed out in another tab
+            });
         }
 
         function openAccount() {

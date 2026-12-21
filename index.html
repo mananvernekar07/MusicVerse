@@ -2814,63 +2814,68 @@
                     <h2 class="song-title glow-text"><span class="marquee"><span class="marquee-track"><span class="mq">${esc(song.title)}</span></span></span></h2>
                     <p class="artist"><span class="marquee"><span class="marquee-track"><span class="mq">${artists}</span></span></span></p>                </div>`;
         }
+        /* Two <audio> elements take turns. The next song starts on the other element just before the current one ends,
+   so the audio never goes silent between songs (Android drops background playback when it does).
+   Each song gets a "voice" that acts like its own audio element. */
+        const elA = new Audio(), elB = new Audio();
+        elA.preload = elB.preload = "auto";
+        let liveEl = elA;         // the element that plays the current song
+        const HANDOFF = 0.4;      // seconds before the end when the next song takes over
 
-        /* The next song in the queue is downloaded while the current one plays and played from memory,
-           so it can't run dry when Android throttles the network in the background */
-        const blobCache = new Map();   // song url -> blob: url (null while it downloads)
-        let activeUrl = "";
-        function prefetchSong(p) {
-            const url = p && p.audio._url;
-            if (!url || blobCache.has(url)) return;
-            blobCache.set(url, null);
-            fetch(url).then(r => { if (!r.ok) throw 0; return r.blob(); }).then(b => {
-                blobCache.set(url, URL.createObjectURL(b));
-                for (const [k, v] of blobCache) {            // keep only a few in memory
-                    if (blobCache.size <= 3) break;
-                    if (k === url || k === activeUrl) continue;
-                    if (v) URL.revokeObjectURL(v);
-                    blobCache.delete(k);
-                }
-            }).catch(() => blobCache.delete(url));
-        }
-        function prefetchNext() {
-            if (!current) return;
-            const i = queue.indexOf(current);
-            prefetchSong(queue[i + 1] || (repeatMode === "all" ? queue[0] : null));
+        function preloadNext() {  // loads the next song on the idle element ahead of time
+            if (!current || repeatMode === "one" || replayOnce) return;
+            const nxt = queue[queue.indexOf(current) + 1] || (repeatMode === "all" ? queue[0] : null);
+            if (!nxt || nxt === current) return;
+            const other = liveEl === elA ? elB : elA;
+            if (other.src !== nxt.audio._url) other.src = nxt.audio._url;
         }
 
-        /* One shared <audio> element for all songs. Each song gets a "voice" that acts like its own audio element,
-           so playback keeps going when a song ends in the background (Android) */
-        const sharedAudio = new Audio();
-        sharedAudio.preload = "auto";
-        let activeVoice = null;
-
-        ["loadedmetadata", "timeupdate", "play", "pause", "ended"].forEach(type =>
-            sharedAudio.addEventListener(type, () => { if (activeVoice) activeVoice._t.dispatchEvent(new Event(type)); }));
+        [elA, elB].forEach(el => {
+            el._v = null; el._handed = false;
+            ["loadedmetadata", "timeupdate", "play", "pause", "ended"].forEach(type =>
+                el.addEventListener(type, () => {
+                    if (el !== liveEl || !el._v) return;             // the idle element's events are ignored
+                    if (type === "ended" && el._handed) return;      // the handoff already moved on
+                    el._v._t.dispatchEvent(new Event(type));
+                    if (type === "timeupdate" && isFinite(el.duration)) {
+                        const left = el.duration - el.currentTime;
+                        if (left > 1) el._handed = false;
+                        if (left < 20) preloadNext();
+                        if (left <= HANDOFF && !el._handed && !el.paused) {
+                            el._handed = true;
+                            el._v._t.dispatchEvent(new Event("ended"));   // same code path as a normal ending
+                        }
+                    }
+                }));
+        });
 
         function makeVoice(src) {
             const url = new URL(src, location.href).href;
             let pendingTime = 0;
+            const live = () => liveEl._v === v;
             const v = {
                 _t: new EventTarget(),
+                _url: url,
                 addEventListener(...a) { v._t.addEventListener(...a); },
-                get paused() { return activeVoice === v ? sharedAudio.paused : true; },
-                get ended() { return activeVoice === v ? sharedAudio.ended : false; },
-                get readyState() { return activeVoice === v ? sharedAudio.readyState : 0; },
-                get duration() { return activeVoice === v ? sharedAudio.duration : NaN; },
-                get currentTime() { return activeVoice === v ? sharedAudio.currentTime : pendingTime; },
-                set currentTime(t) { if (activeVoice === v) sharedAudio.currentTime = t; else pendingTime = t; },
-                set volume(x) { sharedAudio.volume = x; },
+                get paused() { return live() ? liveEl.paused : true; },
+                get ended() { return live() ? liveEl.ended : false; },
+                get readyState() { return live() ? liveEl.readyState : 0; },
+                get duration() { return live() ? liveEl.duration : NaN; },
+                get currentTime() { return live() ? liveEl.currentTime : pendingTime; },
+                set currentTime(t) { if (live()) liveEl.currentTime = t; else pendingTime = t; },
+                set volume(x) { elA.volume = elB.volume = x; },
                 set preload(x) { },
                 play() {
-                    if (activeVoice !== v) {
-                        activeVoice = v;
-                        sharedAudio.src = url;
-                        if (pendingTime) sharedAudio.currentTime = pendingTime;
+                    if (!live()) {
+                        const old = liveEl, el = liveEl === elA ? elB : elA;
+                        el._v = v; el._handed = false; liveEl = el;
+                        if (el.src !== url) el.src = url;               // already loaded if it was preloaded
+                        try { el.currentTime = pendingTime; } catch (e) { }
+                        setTimeout(() => { if (old !== liveEl) old.pause(); }, 400);   // the old one plays out its last moments
                     }
-                    return sharedAudio.play();
+                    return liveEl.play();
                 },
-                pause() { if (activeVoice === v) sharedAudio.pause(); }
+                pause() { if (live()) liveEl.pause(); }
             };
             return v;
         }

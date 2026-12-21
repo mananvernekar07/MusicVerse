@@ -2680,7 +2680,7 @@
         const PLAYLIST_BONUS = 0.1;
         /* Genre chips and music cards are ranked by listening activity. After this many seconds of your own listening the
            ranking is fully yours; before that it leans on the server's popularity (new accounts, and when nobody is signed in). */
-        const BLEND_FULL_SECONDS = 600;
+        const PERSONAL_WEIGHT = 0.5;   // 0.5 = your own listening and everyone's listening count equally; raise it to favour your own
         /* The newest songs (the first ones in SONGS when NEWEST_AT_TOP is true) get a head start in the ranking.
    The newest gets the full bonus, the next one less, and so on. Listening can overtake the head start. */
         const NEW_SONGS_BOOSTED = 3;          // how many of the newest songs get a head start
@@ -3383,10 +3383,8 @@
             autoBtn.setAttribute("aria-checked", String(on));
             autoBtn.setAttribute("aria-label", on ? "Autoplay on: the next song starts when a song ends" : "Autoplay off: playback stops when a song ends");
             autoBtn.dataset.tip = on ? "Autoplay on" : "Autoplay off";
-            try { localStorage.setItem("mv.autoplay", on ? "1" : "0"); } catch (e) { }
         }
-        try { setAutoplay(localStorage.getItem("mv.autoplay") !== "0"); } catch (e) { setAutoplay(true); }
-        /* ===== Mini player shuffle: mixes the queue, turning it off restores the original order ===== */
+        setAutoplay(true);   // always starts on; the switch still works during the visit        /* ===== Mini player shuffle: mixes the queue, turning it off restores the original order ===== */
         const shuffleBtn = document.getElementById("miniShuffle");
         function setShuffle(on) {
             if (on === shuffle) return;
@@ -3657,9 +3655,7 @@
         function computeRanking() {
             const mine = {}, pop = {};
             players.forEach(p => { mine[p.key] = secsOf(p.key); pop[p.key] = popularity[safeKey(p.key)] || 0; });
-            const mineTotal = Object.values(mine).reduce((a, b) => a + b, 0);
-            const w = Math.min(1, mineTotal / BLEND_FULL_SECONDS);   // 0 = all popularity, 1 = all your own listening
-            const maxMine = Math.max(1, ...Object.values(mine)), maxPop = Math.max(1, ...Object.values(pop));
+            const w = PERSONAL_WEIGHT;   // fixed blend: personal listening and global listening always count together            const maxMine = Math.max(1, ...Object.values(mine)), maxPop = Math.max(1, ...Object.values(pop));
             rank = { song: {}, chip: {} };
             players.forEach(p => { rank.song[p.key] = w * mine[p.key] / maxMine + (1 - w) * pop[p.key] / maxPop; });
 
@@ -3739,7 +3735,7 @@
         addEventListener("pagehide", () => { flushListening(); flushPopularity(); });
         document.addEventListener("visibilitychange", () => {
             if (document.hidden) { flushListening(); flushPopularity(); }
-            else refreshRanking();
+            else { refreshRanking(); loadPopularity(); }
         });
 
         /* ===== Pop-up menu, toast and dialog ===== */
@@ -4134,7 +4130,7 @@
             topbar.classList.remove("compact");
             measureSpacer();
             scrollTo(0, 0);
-            if (v === "home") refreshRanking();   // back on the home page: the chips and cards follow the latest listening
+            if (v === "home") { refreshRanking(); loadPopularity(); }   // back on the home page: use the latest listening, then fetch the newest global totals
         }
         const navToggle = document.getElementById("navToggle");
         navToggle.addEventListener("click", () => showMenu(navToggle, [
